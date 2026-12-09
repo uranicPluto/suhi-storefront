@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --suhi-cream: #F8F1E8;
+  --suhi-cream-soft: #FDF9F4;
+  --suhi-blush: #F2C9D0;
+  --suhi-blush-light: #FAE8EC;
+  --suhi-cherry: #9B243D;
+  --suhi-cherry-deep: #7B1A2F;
+  --suhi-chocolate: #6B4036;
+  --suhi-ink: #3B221C;
+  --suhi-butter: #E9C96C;
+  --suhi-white: #FFFFFF;
+
+  --background: var(--suhi-cream);
+  --foreground: var(--suhi-ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-cream: #F8F1E8;
+  --color-cream-soft: #FDF9F4;
+  --color-blush: #F2C9D0;
+  --color-blush-light: #FAE8EC;
+  --color-cherry: #9B243D;
+  --color-cherry-deep: #7B1A2F;
+  --color-chocolate: #6B4036;
+  --color-ink: #3B221C;
+  --color-butter: #E9C96C;
+
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-script: var(--font-caveat), "Caveat", cursive;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--suhi-cream);
+  color: var(--suhi-ink);
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+
+.font-script {
+  font-family: var(--font-caveat), "Caveat", cursive;
+}
+
+.editorial-label {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.suhi-border {
+  border-color: rgba(107, 64, 54, 0.16);
+}
+
+.suhi-shadow {
+  box-shadow: 0 12px 36px -14px rgba(107, 64, 54, 0.14);
+}
+
+.suhi-card-shadow {
+  box-shadow: 0 10px 30px -12px rgba(155, 36, 61, 0.1);
+}
+
+/* Marquee animation for campaign banner */
+@keyframes suhi-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-suhi-marquee {
+  display: flex;
+  width: max-content;
+  animation: suhi-marquee 32s linear infinite;
+}
+
+.animate-suhi-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F1E8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 64, 54, 0.26);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9B243D;
+}
