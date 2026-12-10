@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { SearchOverlay } from "@/components/SearchOverlay";
 import { ToastBanner } from "@/components/ToastBanner";
 import { SUHI_BRAND } from "@/data/brand";
+import { getCartUpsellProducts, getSearchIndex } from "@/lib/catalog";
 
 const cormorant = localFont({
   src: [
@@ -79,11 +80,18 @@ export default function RootLayout({
     },
   };
 
+  const upsellProducts = getCartUpsellProducts();
+  const searchItems = getSearchIndex();
+
   return (
     <html
       lang="en"
       className={`${cormorant.variable} ${dmSans.variable} ${caveat.variable}`}
     >
+      <head>
+        <link rel="preconnect" href="https://shopsuhi.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://shopsuhi.com" />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#F8F1E8] text-[#3B221C] antialiased selection:bg-[#F2C9D0] selection:text-[#3B221C]">
         <script
           type="application/ld+json"
@@ -93,8 +101,8 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
-          <CartDrawer />
-          <SearchOverlay />
+          <CartDrawer upsellProducts={upsellProducts} />
+          <SearchOverlay searchItems={searchItems} />
           <ToastBanner />
         </StoreProvider>
       </body>

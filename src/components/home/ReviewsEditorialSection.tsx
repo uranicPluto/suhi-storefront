@@ -1,17 +1,25 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Star } from "lucide-react";
-import { FEATURED_REVIEWS } from "@/lib/catalog";
 import { RibbonBow } from "@/components/Motifs";
+import { shopifyImg } from "@/lib/format";
 
-export function ReviewsEditorialSection() {
-  const highlights = FEATURED_REVIEWS.filter((r) => r.body.length > 45).slice(0, 6);
+export interface EditorialReviewItem {
+  author: string;
+  rating: number;
+  body: string;
+  productHandle: string;
+  productTitle: string;
+  productImage: string;
+}
 
+export function ReviewsEditorialSection({
+  reviews,
+}: {
+  reviews: EditorialReviewItem[];
+}) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <section className="cv-auto mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 text-[#9B243D]">
@@ -28,13 +36,9 @@ export function ReviewsEditorialSection() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {highlights.map((rev, idx) => (
-          <motion.div
+        {reviews.map((rev, idx) => (
+          <div
             key={`${rev.productHandle}-${idx}`}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-30px" }}
-            transition={{ duration: 0.4, delay: idx * 0.06 }}
             className="flex flex-col justify-between rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-6 suhi-card-shadow"
           >
             <div>
@@ -53,12 +57,15 @@ export function ReviewsEditorialSection() {
 
             <Link
               href={`/products/${rev.productHandle}`}
-              className="mt-5 flex items-center gap-3 border-t border-[#6B4036]/10 pt-4 transition hover:text-[#9B243D]"
+              className="mt-5 flex items-center gap-3 border-t border-[#6B4036]/10 pt-4 transition-colors hover:text-[#9B243D]"
             >
               {rev.productImage && (
                 <img
-                  src={rev.productImage}
+                  src={shopifyImg(rev.productImage, 180)}
                   alt={rev.productTitle}
+                  width={36}
+                  height={44}
+                  decoding="async"
                   className="h-11 w-9 rounded-lg object-cover object-top"
                 />
               )}
@@ -71,7 +78,7 @@ export function ReviewsEditorialSection() {
                 </p>
               </div>
             </Link>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>

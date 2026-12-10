@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { HERO_CAMPAIGNS } from "@/data/brand";
 import { PetalFlower, RibbonBow, StarBurst } from "@/components/Motifs";
+import { shopifyImg, shopifySrcSet } from "@/lib/format";
 
 export function HeroEditorial() {
   const [activeIdx, setActiveIdx] = useState(0);
@@ -40,7 +41,7 @@ export function HeroEditorial() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`rounded-full px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] transition-all ${
+                className={`rounded-full px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors ${
                   idx === activeIdx
                     ? "bg-[#3B221C] text-[#F8F1E8] shadow-xs"
                     : "border border-[#6B4036]/20 bg-[#FDF9F4] text-[#6B4036] hover:border-[#9B243D] hover:text-[#9B243D]"
@@ -52,13 +53,13 @@ export function HeroEditorial() {
           </div>
 
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={campaign.id}
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full will-change-transform"
             >
               <div className="mb-3 inline-flex items-center gap-2 text-[#9B243D]">
                 <StarBurst className="h-3.5 w-3.5" />
@@ -80,19 +81,19 @@ export function HeroEditorial() {
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href={campaign.ctaHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#9B243D] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7B1A2F]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#9B243D] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] shadow-md transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#7B1A2F]"
                 >
                   {campaign.ctaLabel}
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href={campaign.secondaryHref}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#6B4036]/25 bg-[#FDF9F4] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition hover:border-[#9B243D] hover:bg-[#F2C9D0]/30"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#6B4036]/25 bg-[#FDF9F4] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition-colors hover:border-[#9B243D] hover:bg-[#F2C9D0]/30"
                 >
                   {campaign.secondaryLabel}
                 </Link>
               </div>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
 
           {/* Craft Trust Chips */}
@@ -128,20 +129,26 @@ export function HeroEditorial() {
         <div className="order-1 relative lg:order-2 lg:col-span-7">
           <div className="relative aspect-[4/4.4] w-full overflow-hidden rounded-[2rem] border border-[#6B4036]/15 bg-[#FDF9F4] suhi-shadow sm:aspect-[16/12] lg:aspect-[5/5.2]">
             <AnimatePresence mode="wait">
-              <motion.img
+              <m.img
                 key={campaign.image}
-                src={campaign.image}
+                src={shopifyImg(campaign.image, 1280)}
+                srcSet={shopifySrcSet(campaign.image, [640, 960, 1280, 1600])}
+                sizes="(max-width: 1024px) 100vw, 58vw"
                 alt={campaign.collectionBadge}
-                initial={{ opacity: 0.35, scale: 1.04 }}
+                width={1200}
+                height={1240}
+                fetchPriority={activeIdx === 0 ? "high" : "auto"}
+                decoding="async"
+                initial={{ opacity: 0.4, scale: 1.03 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0.25 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full w-full object-cover object-center"
+                exit={{ opacity: 0.3 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full object-cover object-center will-change-transform"
               />
             </AnimatePresence>
 
             {/* Top Left Floating Ribbon Pill */}
-            <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/92 px-3.5 py-1.5 backdrop-blur-md">
+            <div className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/94 px-3.5 py-1.5">
               <RibbonBow className="h-4 w-5" />
               <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#3B221C]">
                 {campaign.collectionBadge}
@@ -151,13 +158,16 @@ export function HeroEditorial() {
             {/* Bottom Right Editorial Inset Look Card */}
             <Link
               href={campaign.ctaHref}
-              className="group absolute right-4 bottom-4 hidden w-40 overflow-hidden rounded-2xl border border-[#F8F1E8]/70 bg-[#FDF9F4]/95 p-1.5 shadow-xl backdrop-blur-md transition hover:-translate-y-1 sm:block md:w-44"
+              className="group absolute right-4 bottom-4 hidden w-40 overflow-hidden rounded-2xl border border-[#F8F1E8]/70 bg-[#FDF9F4]/96 p-1.5 shadow-xl transition-transform duration-200 hover:-translate-y-1 sm:block md:w-44"
             >
               <div className="aspect-[3/3.6] overflow-hidden rounded-xl">
                 <img
-                  src={campaign.accentImage}
+                  src={shopifyImg(campaign.accentImage, 480)}
                   alt="Featured look from collection"
-                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                  width={240}
+                  height={288}
+                  decoding="async"
+                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="flex items-center justify-between px-1.5 py-1.5">

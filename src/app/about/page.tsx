@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ABOUT_STORY, SUHI_BRAND } from "@/data/brand";
 import { PetalFlower, RibbonBow, StarBurst, StitchDivider } from "@/components/Motifs";
+import { shopifyImg, shopifySrcSet } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "About Suhi — Our Jaipur Story",
@@ -32,16 +33,27 @@ export default function AboutPage() {
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-12">
         <div className="overflow-hidden rounded-[2rem] border border-[#6B4036]/15 bg-[#FDF9F4] md:col-span-7 suhi-shadow">
           <img
-            src={ABOUT_STORY.heroImage1}
+            src={shopifyImg(ABOUT_STORY.heroImage1, 1080)}
+            srcSet={shopifySrcSet(ABOUT_STORY.heroImage1, [640, 960, 1280])}
+            sizes="(max-width: 768px) 100vw, 58vw"
             alt="Priyanshi wearing Suhi in Jaipur"
+            width={800}
+            height={860}
+            fetchPriority="high"
+            decoding="async"
             className="aspect-[4/4.3] h-full w-full object-cover object-top"
           />
         </div>
         <div className="flex flex-col justify-between gap-6 md:col-span-5">
           <div className="overflow-hidden rounded-[2rem] border border-[#6B4036]/15 bg-[#FDF9F4] suhi-card-shadow">
             <img
-              src={ABOUT_STORY.heroImage2}
+              src={shopifyImg(ABOUT_STORY.heroImage2, 840)}
+              srcSet={shopifySrcSet(ABOUT_STORY.heroImage2, [480, 760, 1000])}
+              sizes="(max-width: 768px) 100vw, 42vw"
               alt="Suhi Jaipur craftsmanship"
+              width={640}
+              height={576}
+              decoding="async"
               className="aspect-[4/3.6] h-full w-full object-cover object-top"
             />
           </div>

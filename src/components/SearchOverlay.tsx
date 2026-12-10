@@ -2,10 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { ALL_PRODUCTS, formatINR } from "@/lib/catalog";
+import { formatINR, shopifyImg } from "@/lib/format";
+import type { LiteSearchItem } from "@/types/store";
 
 const POPULAR_SEARCHES = [
   "Corset",
@@ -18,7 +19,7 @@ const POPULAR_SEARCHES = [
   "Skort",
 ];
 
-export function SearchOverlay() {
+export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }) {
   const { isSearchOpen, setIsSearchOpen } = useStore();
   const [query, setQuery] = useState("");
 
@@ -39,44 +40,31 @@ export function SearchOverlay() {
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
-      return ALL_PRODUCTS.filter((p) => p.collections.includes("bestseller")).slice(0, 6);
+      return searchItems.filter((p) => p.isBestseller).slice(0, 6);
     }
-    return ALL_PRODUCTS.filter((p) => {
-      const haystack = [
-        p.title,
-        p.category,
-        p.color.name,
-        p.details.material ?? "",
-        p.details.print ?? "",
-        p.details.fitDetail ?? "",
-        ...p.collections,
-        ...p.tags,
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    }).slice(0, 8);
-  }, [query]);
+    return searchItems.filter((p) => p.searchBlob.includes(q)).slice(0, 8);
+  }, [query, searchItems]);
 
   return (
     <AnimatePresence>
       {isSearchOpen && (
         <>
-          <motion.div
+          <m.div
             key="search-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={() => setIsSearchOpen(false)}
             className="fixed inset-0 z-50 bg-[#3B221C]/45 backdrop-blur-xs"
           />
-          <motion.div
+          <m.div
             key="search-panel"
-            initial={{ opacity: 0, y: -24 }}
+            initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -24 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-50 mx-auto max-h-[85vh] max-w-5xl overflow-y-auto rounded-b-3xl border-x border-b border-[#6B4036]/15 bg-[#F8F1E8] p-6 shadow-2xl sm:p-8"
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-0 z-50 mx-auto max-h-[85vh] max-w-5xl overflow-y-auto rounded-b-3xl border-x border-b border-[#6B4036]/15 bg-[#F8F1E8] p-6 shadow-2xl sm:p-8 will-change-transform"
           >
             <div className="flex items-center gap-3 border-b border-[#6B4036]/20 pb-4">
               <Search className="h-5 w-5 text-[#9B243D]" />
@@ -149,11 +137,16 @@ export function SearchOverlay() {
                       className="group flex flex-col rounded-2xl border border-[#6B4036]/12 bg-[#FDF9F4] p-2 transition hover:border-[#9B243D]/40"
                     >
                       <div className="aspect-[3/4] overflow-hidden rounded-xl bg-white">
-                        <img
-                          src={item.images[0]?.src ?? ""}
-                          alt={item.title}
-                          className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                        />
+                        {item.image && (
+                          <img
+                            src={shopifyImg(item.image, 480)}
+                            alt={item.title}
+                            width={360}
+                            height={480}
+                            decoding="async"
+                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                          />
+                        )}
                       </div>
                       <p className="mt-2 font-editorial text-base font-medium leading-tight text-[#3B221C] group-hover:text-[#9B243D]">
                         {item.title}
@@ -166,7 +159,7 @@ export function SearchOverlay() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

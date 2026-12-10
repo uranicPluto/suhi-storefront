@@ -34,15 +34,13 @@
   --font-script: var(--font-caveat), "Caveat", cursive;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background-color: var(--suhi-cream);
   color: var(--suhi-ink);
   font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 .font-editorial {
@@ -73,24 +71,37 @@ body {
   box-shadow: 0 10px 30px -12px rgba(155, 36, 61, 0.1);
 }
 
-/* Marquee animation for campaign banner */
+/* Defer rendering cost of offscreen sections until scrolled close */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 640px;
+}
+
+/* Marquee animation on GPU compositor */
 @keyframes suhi-marquee {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .animate-suhi-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: suhi-marquee 32s linear infinite;
 }
 
 .animate-suhi-marquee:hover {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-suhi-marquee {
+    animation: none;
+  }
 }
 
 /* Custom scrollbar */

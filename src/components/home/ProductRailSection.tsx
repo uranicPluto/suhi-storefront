@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -25,7 +23,7 @@ export function ProductRailSection({
   accentTag?: string;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
+    <section className="cv-auto mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
       <div className="mb-9 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 text-[#9B243D]">
@@ -46,7 +44,7 @@ export function ProductRailSection({
         </div>
         <Link
           href={ctaHref}
-          className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#6B4036]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition hover:border-[#9B243D] hover:bg-[#9B243D] hover:text-[#F8F1E8] sm:self-auto"
+          className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#6B4036]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition-colors hover:border-[#9B243D] hover:bg-[#9B243D] hover:text-[#F8F1E8] sm:self-auto"
         >
           {ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>

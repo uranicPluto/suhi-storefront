@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   Check,
   ChevronDown,
@@ -21,7 +21,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import type { SuhiProduct } from "@/types/store";
-import { formatINR } from "@/lib/catalog";
+import { formatINR, shopifyImg, shopifySrcSet } from "@/lib/format";
 import { SIZE_CHART_DATA, SUHI_BRAND, SUHI_SQUAD_LOOKS } from "@/data/brand";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
@@ -152,8 +152,11 @@ export function ProductDetailView({
                   }`}
                 >
                   <img
-                    src={img.src}
+                    src={shopifyImg(img.src, 220)}
                     alt={`${product.title} angle ${idx + 1}`}
+                    width={80}
+                    height={107}
+                    decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
                 </button>
@@ -176,8 +179,14 @@ export function ProductDetailView({
             >
               {currentImg && (
                 <img
-                  src={currentImg.src}
+                  src={shopifyImg(currentImg.src, 1100)}
+                  srcSet={shopifySrcSet(currentImg.src, [640, 960, 1280])}
+                  sizes="(max-width: 1024px) 100vw, 55vw"
                   alt={product.title}
+                  width={900}
+                  height={1200}
+                  fetchPriority="high"
+                  decoding="async"
                   style={
                     hoverZoom.active
                       ? {
@@ -678,10 +687,12 @@ export function ProductDetailView({
                   className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-[#6B4036]/12 bg-white"
                 >
                   <img
-                    src={look.posterImage}
+                    src={shopifyImg(look.posterImage, 540)}
                     alt={`${look.customerName} styling ${look.productTitle}`}
-                    loading="lazy"
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    width={320}
+                    height={426}
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3B221C]/75 to-transparent p-2.5 text-[#F8F1E8]">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#E9C96C]">
@@ -722,10 +733,11 @@ export function ProductDetailView({
       {/* Sticky Add to Bag Bar on Mobile */}
       <AnimatePresence>
         {showStickyBar && activeVariant?.available && (
-          <motion.div
+          <m.div
             initial={{ y: 80, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-x-0 bottom-0 z-40 border-t border-[#6B4036]/15 bg-[#FDF9F4]/95 px-4 py-3 shadow-2xl backdrop-blur-md md:hidden"
           >
             <div className="flex items-center justify-between gap-3">
@@ -746,20 +758,21 @@ export function ProductDetailView({
                 Add to Bag
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {/* Lightbox Image Zoom Modal */}
       <AnimatePresence>
         {zoomOpen && currentImg && (
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label="Zoomed product image"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={() => setZoomOpen(false)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/80 p-4 backdrop-blur-sm"
           >
@@ -772,32 +785,34 @@ export function ProductDetailView({
               <X className="h-5 w-5" />
             </button>
             <img
-              src={currentImg.src}
+              src={shopifyImg(currentImg.src, 1800)}
               alt={product.title}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {/* Interactive Size Guide Modal */}
       <AnimatePresence>
         {sizeGuideOpen && (
-          <motion.div
+          <m.div
             role="dialog"
             aria-modal="true"
             aria-label="Size Guide and Measurements"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={() => setSizeGuideOpen(false)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/55 p-4 backdrop-blur-xs"
           >
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+            <m.div
+              initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#6B4036]/15 bg-[#F8F1E8] p-6 shadow-2xl sm:p-8"
             >
@@ -899,8 +914,8 @@ export function ProductDetailView({
                   In case you are between sizes, most tie-back Suhi tops and corset dresses feature elasticated holds &amp; adjustable ties — or message us on WhatsApp ({SUHI_BRAND.whatsappDisplay}) for free custom length on prepaid orders!
                 </p>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

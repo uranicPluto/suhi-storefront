@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  LazyMotion,
+  domAnimation,
+} from "framer-motion";
 import React, {
   createContext,
   useCallback,
@@ -233,32 +237,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <StoreContext.Provider
-      value={{
-        cart: state.cart,
-        cartCount,
-        subtotal,
-        freeShippingRemaining,
-        freeShippingProgress,
-        wishlist: state.wishlist,
-        orders: state.orders,
-        isCartOpen,
-        isSearchOpen,
-        toastMessage,
-        setIsCartOpen,
-        setIsSearchOpen,
-        addToCart,
-        updateQuantity,
-        removeFromCart,
-        clearCart,
-        toggleWishlist,
-        isWishlisted,
-        recordOrder,
-        showToast,
-      }}
-    >
-      {children}
-    </StoreContext.Provider>
+    <LazyMotion features={domAnimation} strict>
+      <StoreContext.Provider
+        value={{
+          cart: state.cart,
+          cartCount,
+          subtotal,
+          freeShippingRemaining,
+          freeShippingProgress,
+          wishlist: state.wishlist,
+          orders: state.orders,
+          isCartOpen,
+          isSearchOpen,
+          toastMessage,
+          setIsCartOpen,
+          setIsSearchOpen,
+          addToCart,
+          updateQuantity,
+          removeFromCart,
+          clearCart,
+          toggleWishlist,
+          isWishlisted,
+          recordOrder,
+          showToast,
+        }}
+      >
+        {children}
+      </StoreContext.Provider>
+    </LazyMotion>
   );
 }
 

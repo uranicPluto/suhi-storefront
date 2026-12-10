@@ -107,3 +107,14 @@ export interface DemoOrder {
   discount: number;
   total: number;
 }
+
+export interface LiteSearchItem {
+  id: number;
+  handle: string;
+  title: string;
+  category: CategoryName;
+  price: number;
+  image: string;
+  isBestseller: boolean;
+  searchBlob: string;
+}

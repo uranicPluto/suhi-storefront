@@ -2,10 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { SlidersHorizontal, Search, X } from "lucide-react";
 import type { CategoryName, SuhiProduct } from "@/types/store";
-import { ALL_COLOR_FILTERS, ALL_SIZES } from "@/lib/catalog";
+import { ALL_SIZES } from "@/lib/format";
 import { ProductCard } from "@/components/ProductCard";
 import { StarBurst } from "@/components/Motifs";
 
@@ -61,8 +61,9 @@ export function CatalogBrowser({
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const availableColors = useMemo(() => {
-    const names = new Set(products.map((p) => p.color.name));
-    return ALL_COLOR_FILTERS.filter((c) => names.has(c.name));
+    return Array.from(
+      new Map(products.map((p) => [p.color.name, p.color])).values()
+    );
   }, [products]);
 
   const toggleSize = (sz: string) => {
@@ -276,10 +277,11 @@ export function CatalogBrowser({
       {/* Expandable Filter Panel */}
       <AnimatePresence>
         {filtersOpen && (
-          <motion.div
+          <m.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="overflow-hidden border-b border-[#6B4036]/12"
           >
             <div className="grid grid-cols-1 gap-6 bg-[#FDF9F4]/80 p-6 md:grid-cols-12">
@@ -378,7 +380,7 @@ export function CatalogBrowser({
                 )}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -405,7 +407,7 @@ export function CatalogBrowser({
             <ProductCard
               key={product.id}
               product={product}
-              priority={idx < 4}
+              priority={idx < 8}
             />
           ))}
         </div>

@@ -3,9 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Heart, ShoppingBag, Star } from "lucide-react";
-import { motion } from "framer-motion";
 import type { SuhiProduct } from "@/types/store";
-import { formatINR } from "@/lib/catalog";
+import { formatINR, shopifyImg, shopifySrcSet } from "@/lib/format";
 import { useStore } from "@/context/StoreContext";
 
 export function ProductCard({
@@ -56,11 +55,7 @@ export function ProductCard({
   };
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    <article
       className="group flex flex-col"
       onMouseEnter={() => {
         setHovered(true);
@@ -76,22 +71,28 @@ export function ProductCard({
         >
           {primaryImage && (
             <img
-              src={primaryImage}
+              src={shopifyImg(primaryImage, 720)}
+              srcSet={shopifySrcSet(primaryImage, [400, 640, 880])}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               alt={product.title}
+              width={600}
+              height={800}
               loading={priority ? "eager" : "lazy"}
-              className={`h-full w-full object-cover object-top transition-all duration-700 ease-out ${
-                hovered && secondaryImage !== primaryImage
-                  ? "opacity-0 scale-105"
-                  : "opacity-100 group-hover:scale-105"
-              }`}
+              decoding="async"
+              className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             />
           )}
           {hasHovered && secondaryImage && secondaryImage !== primaryImage && (
             <img
-              src={secondaryImage}
+              src={shopifyImg(secondaryImage, 720)}
+              srcSet={shopifySrcSet(secondaryImage, [400, 640, 880])}
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               alt={`${product.title} alternate angle`}
-              className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-700 ease-out ${
-                hovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
+              width={600}
+              height={800}
+              decoding="async"
+              className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-500 ease-out ${
+                hovered ? "opacity-100 scale-[1.03]" : "opacity-0 scale-100"
               }`}
             />
           )}
@@ -111,7 +112,7 @@ export function ProductCard({
             return (
               <span
                 key={badge}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-sm ${styles}`}
+                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-xs ${styles}`}
               >
                 {badge}
               </span>
@@ -128,10 +129,10 @@ export function ProductCard({
             toggleWishlist(product.handle, product.title);
           }}
           aria-label={wishlisted ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
-          className={`absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 ${
+          className={`absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-200 ${
             wishlisted
               ? "border-[#9B243D] bg-[#9B243D] text-white"
-              : "border-[#6B4036]/15 bg-[#F8F1E8]/85 text-[#3B221C] hover:bg-white hover:text-[#9B243D]"
+              : "border-[#6B4036]/15 bg-[#F8F1E8]/92 text-[#3B221C] hover:bg-white hover:text-[#9B243D]"
           }`}
         >
           <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
@@ -139,13 +140,13 @@ export function ProductCard({
 
         {/* Desktop Quick Size Add Tray */}
         {product.isAvailable && (
-          <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 hidden translate-y-2 opacity-0 transition-all duration-300 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 md:block">
-            <div className="rounded-xl border border-[#6B4036]/15 bg-[#FDF9F4]/95 p-2 shadow-lg backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 hidden translate-y-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 md:block">
+            <div className="rounded-xl border border-[#6B4036]/15 bg-[#FDF9F4]/96 p-2 shadow-lg">
               <div className="mb-1.5 flex items-center justify-between px-1">
                 <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#6B4036]">
                   Quick Add Size
                 </span>
-                <span className="text-[10px] text-[#9B243D] font-medium">
+                <span className="text-[10px] font-medium text-[#9B243D]">
                   Made-to-order
                 </span>
               </div>
@@ -181,7 +182,7 @@ export function ProductCard({
             type="button"
             onClick={handleDefaultAdd}
             aria-label={`Quick add ${product.title}`}
-            className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/92 text-[#3B221C] shadow-sm md:hidden"
+            className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/94 text-[#3B221C] shadow-sm md:hidden"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
           </button>
@@ -234,6 +235,6 @@ export function ProductCard({
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

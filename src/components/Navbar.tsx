@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ChevronDown, Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { ANNOUNCEMENTS } from "@/data/brand";
 import { useStore } from "@/context/StoreContext";
 import { StarBurst, RibbonBow } from "@/components/Motifs";
+import { shopifyImg } from "@/lib/format";
 
 const MEGA_CATEGORIES = [
   { label: "Shop All (36)", href: "/shop" },
@@ -59,16 +60,16 @@ export function Navbar() {
       {/* Campaign Announcement Strip */}
       <div className="bg-[#9B243D] px-4 py-2 text-center text-[11px] font-medium tracking-[0.12em] text-[#F8F1E8] sm:text-xs">
         <AnimatePresence mode="wait">
-          <motion.p
+          <m.p
             key={announcementIdx}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.25 }}
             className="mx-auto max-w-4xl truncate"
           >
             {ANNOUNCEMENTS[announcementIdx]}
-          </motion.p>
+          </m.p>
         </AnimatePresence>
       </div>
 
@@ -205,11 +206,11 @@ export function Navbar() {
         {/* Desktop Mega Dropdown */}
         <AnimatePresence>
           {collectionsOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.18 }}
               className="hidden border-t border-[#6B4036]/12 bg-[#FDF9F4] shadow-lg lg:block"
             >
               <div className="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-8 py-7">
@@ -251,9 +252,10 @@ export function Navbar() {
                     className="group relative overflow-hidden rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8]"
                   >
                     <img
-                      src="https://shopsuhi.com/cdn/shop/files/black_current_ai2.webp"
+                      src={shopifyImg("https://shopsuhi.com/cdn/shop/files/black_current_ai2.webp", 480)}
                       alt="Madam Un-Sanskari Edit"
-                      className="h-44 w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                      decoding="async"
+                      className="h-44 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="p-2.5">
                       <p className="font-editorial text-lg font-medium text-[#3B221C]">
@@ -268,9 +270,10 @@ export function Navbar() {
                     className="group relative overflow-hidden rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8]"
                   >
                     <img
-                      src="https://shopsuhi.com/cdn/shop/files/suhi-desert-rose-coord-set-front_a1d23f65-dda3-4755-a5d6-01546e457ca8.webp"
+                      src={shopifyImg("https://shopsuhi.com/cdn/shop/files/suhi-desert-rose-coord-set-front_a1d23f65-dda3-4755-a5d6-01546e457ca8.webp", 480)}
                       alt="Desert Rose Co-ord Set"
-                      className="h-44 w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                      decoding="async"
+                      className="h-44 w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="p-2.5">
                       <p className="font-editorial text-lg font-medium text-[#3B221C]">
@@ -281,7 +284,7 @@ export function Navbar() {
                   </Link>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </header>
@@ -290,22 +293,23 @@ export function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            <motion.div
+            <m.div
               key="mob-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setMobileDrawerPath(null)}
               className="fixed inset-0 z-50 bg-[#3B221C]/45 backdrop-blur-xs lg:hidden"
             />
-            <motion.nav
+            <m.nav
               key="mob-drawer"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              transition={{ type: "spring", stiffness: 360, damping: 36 }}
               aria-label="Mobile menu"
-              className="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-sm flex-col overflow-y-auto bg-[#F8F1E8] p-6 shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-sm flex-col overflow-y-auto bg-[#F8F1E8] p-6 shadow-2xl lg:hidden will-change-transform"
             >
               <div className="flex items-center justify-between border-b border-[#6B4036]/15 pb-4">
                 <div className="flex items-center gap-2">
@@ -372,7 +376,7 @@ export function Navbar() {
                   </Link>
                 </div>
               </div>
-            </motion.nav>
+            </m.nav>
           </>
         )}
       </AnimatePresence>

@@ -35,7 +35,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-20 border-t border-[#6B4036]/15 bg-[#FDF9F4] text-[#3B221C]">
+    <footer className="cv-auto mt-20 border-t border-[#6B4036]/15 bg-[#FDF9F4] text-[#3B221C]">
       {/* Newsletter Campaign Section */}
       <section className="border-b border-[#6B4036]/12 bg-[#F2C9D0]/35 px-4 py-14 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-8 text-center lg:flex-row lg:text-left">

@@ -1,7 +1,11 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getProductsForCollection } from "@/lib/catalog";
+import {
+  FEATURED_REVIEWS,
+  getProductsForCollection,
+  getSquadProducts,
+} from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { HeroEditorial } from "@/components/home/HeroEditorial";
 import { CategoryEditSection } from "@/components/home/CategoryEditSection";
@@ -16,6 +20,8 @@ export default function HomePage() {
   const bestsellers = getProductsForCollection("bestseller").slice(0, 8);
   const newArrivals = getProductsForCollection("new-in").slice(0, 4);
   const stealDeals = getProductsForCollection("discounted").slice(0, 4);
+  const squadProducts = getSquadProducts();
+  const reviews = FEATURED_REVIEWS.filter((r) => r.body.length > 45).slice(0, 6);
 
   return (
     <div>
@@ -79,7 +85,7 @@ export default function HomePage() {
       <MadeWithLoveSection />
 
       {/* 8. Steal Deals Highlight Band */}
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+      <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 rounded-3xl border border-[#6B4036]/15 bg-[#E9C96C]/35 px-6 py-7 sm:flex-row sm:items-center sm:px-10">
           <div>
             <p className="editorial-label text-[#9B243D]">STEAL DEALS UNDER ₹999</p>
@@ -89,23 +95,23 @@ export default function HomePage() {
           </div>
           <Link
             href="/collections/discounted"
-            className="inline-flex items-center gap-2 self-start rounded-full bg-[#3B221C] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition hover:bg-[#9B243D] sm:self-auto"
+            className="inline-flex items-center gap-2 self-start rounded-full bg-[#3B221C] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition-colors hover:bg-[#9B243D] sm:self-auto"
           >
             Shop All Steal Deals <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {stealDeals.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} priority />
           ))}
         </div>
       </section>
 
       {/* 9. The Girls of Suhi — Interactive #SUHISQUAD Reels & Lookbook */}
-      <SuhiSquadSection />
+      <SuhiSquadSection squadProducts={squadProducts} />
 
       {/* 10. Verified Love Notes */}
-      <ReviewsEditorialSection />
+      <ReviewsEditorialSection reviews={reviews} />
     </div>
   );
 }

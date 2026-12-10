@@ -1,7 +1,10 @@
 import rawData from "@/data/suhi-data.json";
+import { SUHI_SQUAD_LOOKS } from "@/data/brand";
+import { formatINR } from "@/lib/format";
 import type {
   CategoryName,
   ColorSwatch,
+  LiteSearchItem,
   ParsedProductDetails,
   SuhiCollection,
   SuhiProduct,
@@ -335,15 +338,46 @@ export function getRelatedProducts(product: SuhiProduct, limit = 4): SuhiProduct
     .slice(0, limit);
 }
 
-export function formatINR(amount: number): string {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
-
-export const ALL_SIZES = ["2XS", "XS", "S", "M", "L", "XL", "XXL", "FREESIZE"];
+export { formatINR };
 
 export const ALL_COLOR_FILTERS: ColorSwatch[] = Array.from(
   new Map(ALL_PRODUCTS.map((p) => [p.color.name, p.color])).values()
 );
+
+export function getSearchIndex(): LiteSearchItem[] {
+  return ALL_PRODUCTS.map((p) => ({
+    id: p.id,
+    handle: p.handle,
+    title: p.title,
+    category: p.category,
+    price: p.price,
+    image: p.images[0]?.src ?? "",
+    isBestseller: p.collections.includes("bestseller"),
+    searchBlob: [
+      p.title,
+      p.category,
+      p.color.name,
+      p.details.material ?? "",
+      p.details.print ?? "",
+      p.details.fitDetail ?? "",
+      ...p.collections,
+      ...p.tags,
+    ]
+      .join(" ")
+      .toLowerCase(),
+  }));
+}
+
+export function getCartUpsellProducts(): SuhiProduct[] {
+  return ALL_PRODUCTS.filter(
+    (p) => p.isAvailable && p.collections.includes("bestseller")
+  ).slice(0, 6);
+}
+
+export function getSquadProducts(): SuhiProduct[] {
+  const handles = new Set(SUHI_SQUAD_LOOKS.map((l) => l.productHandle));
+  return ALL_PRODUCTS.filter((p) => handles.has(p.handle));
+}
 
 export const FEATURED_REVIEWS = ALL_PRODUCTS.flatMap((p) =>
   p.reviews.map((rev) => ({

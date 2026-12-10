@@ -2,13 +2,14 @@
 
 import React from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Sparkles, Trash2, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { ALL_PRODUCTS, formatINR } from "@/lib/catalog";
+import { formatINR, shopifyImg } from "@/lib/format";
 import { SUHI_BRAND } from "@/data/brand";
+import type { SuhiProduct } from "@/types/store";
 
-export function CartDrawer() {
+export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }) {
   const {
     cart,
     cartCount,
@@ -22,34 +23,32 @@ export function CartDrawer() {
     addToCart,
   } = useStore();
 
-  const upsellProducts = ALL_PRODUCTS.filter(
-    (p) =>
-      p.isAvailable &&
-      p.collections.includes("bestseller") &&
-      !cart.some((c) => c.handle === p.handle)
-  ).slice(0, 3);
+  const filteredUpsells = upsellProducts
+    .filter((p) => !cart.some((c) => c.handle === p.handle))
+    .slice(0, 3);
 
   return (
     <AnimatePresence>
       {isCartOpen && (
         <>
-          <motion.div
+          <m.div
             key="cart-backdrop"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={() => setIsCartOpen(false)}
             className="fixed inset-0 z-50 bg-[#3B221C]/40 backdrop-blur-xs"
           />
 
-          <motion.aside
+          <m.aside
             key="cart-panel"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 320, damping: 32 }}
+            transition={{ type: "spring", stiffness: 360, damping: 36 }}
             aria-label="Shopping Bag"
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#6B4036]/15 bg-[#F8F1E8] text-[#3B221C] shadow-2xl"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#6B4036]/15 bg-[#F8F1E8] text-[#3B221C] shadow-2xl will-change-transform"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#6B4036]/15 px-6 py-4">
@@ -89,7 +88,7 @@ export function CartDrawer() {
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F2C9D0]/50">
                 <div
-                  className="h-full rounded-full bg-[#9B243D] transition-all duration-500"
+                  className="h-full rounded-full bg-[#9B243D] transition-all duration-300"
                   style={{ width: `${freeShippingProgress}%` }}
                 />
               </div>
@@ -129,8 +128,11 @@ export function CartDrawer() {
                         className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-white"
                       >
                         <img
-                          src={item.image}
+                          src={shopifyImg(item.image, 240)}
                           alt={item.title}
+                          width={80}
+                          height={96}
+                          decoding="async"
                           className="h-full w-full object-cover object-top"
                         />
                       </Link>
@@ -193,13 +195,13 @@ export function CartDrawer() {
               )}
 
               {/* Quick Pairings */}
-              {upsellProducts.length > 0 && (
+              {filteredUpsells.length > 0 && (
                 <div className="mt-7 border-t border-[#6B4036]/12 pt-5">
                   <p className="editorial-label mb-3 text-[#6B4036]">
                     Pair It With ♡
                   </p>
                   <div className="space-y-2.5">
-                    {upsellProducts.map((up) => {
+                    {filteredUpsells.map((up) => {
                       const defaultVar = up.variants.find((v) => v.available) ?? up.variants[0];
                       return (
                         <div
@@ -208,8 +210,11 @@ export function CartDrawer() {
                         >
                           <div className="flex items-center gap-3">
                             <img
-                              src={up.images[0]?.src ?? ""}
+                              src={shopifyImg(up.images[0]?.src ?? "", 180)}
                               alt={up.title}
+                              width={40}
+                              height={48}
+                              decoding="async"
                               className="h-12 w-10 rounded-lg object-cover object-top"
                             />
                             <div>
@@ -272,7 +277,7 @@ export function CartDrawer() {
                 </div>
               </div>
             )}
-          </motion.aside>
+          </m.aside>
         </>
       )}
     </AnimatePresence>

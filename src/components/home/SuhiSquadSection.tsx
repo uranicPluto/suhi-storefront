@@ -2,25 +2,31 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowUpRight, Heart, Play, ShoppingBag, X } from "lucide-react";
 import { SUHI_SQUAD_LOOKS, type SquadLook } from "@/data/brand";
-import { formatINR, getProductByHandle } from "@/lib/catalog";
+import { formatINR, shopifyImg, shopifySrcSet } from "@/lib/format";
+import type { SuhiProduct } from "@/types/store";
 import { useStore } from "@/context/StoreContext";
 import { StarBurst } from "@/components/Motifs";
 
-export function SuhiSquadSection() {
+export function SuhiSquadSection({
+  squadProducts,
+}: {
+  squadProducts: SuhiProduct[];
+}) {
   const [activeLook, setActiveLook] = useState<SquadLook | null>(null);
   const [selectedSize, setSelectedSize] = useState<string>("S");
   const { addToCart } = useStore();
 
-  const activeProduct = activeLook
-    ? getProductByHandle(activeLook.productHandle)
-    : undefined;
+  const findProduct = (handle: string) =>
+    squadProducts.find((p) => p.handle === handle);
+
+  const activeProduct = activeLook ? findProduct(activeLook.productHandle) : undefined;
 
   const openLookModal = (look: SquadLook) => {
     setActiveLook(look);
-    const prod = getProductByHandle(look.productHandle);
+    const prod = findProduct(look.productHandle);
     const firstAvail = prod?.variants.find((v) => v.available)?.option1 ?? "S";
     setSelectedSize(firstAvail);
   };
@@ -40,7 +46,7 @@ export function SuhiSquadSection() {
   };
 
   return (
-    <section className="border-t border-[#6B4036]/12 bg-[#FDF9F4] py-16 lg:py-20">
+    <section className="cv-auto border-t border-[#6B4036]/12 bg-[#FDF9F4] py-16 lg:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -59,34 +65,35 @@ export function SuhiSquadSection() {
             href="https://www.instagram.com/shopsuhi"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#6B4036]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition hover:border-[#9B243D] hover:bg-[#F2C9D0]/40 sm:self-auto"
+            className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#6B4036]/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition-colors hover:border-[#9B243D] hover:bg-[#F2C9D0]/40 sm:self-auto"
           >
             Tag @shopsuhi <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:gap-5">
-          {SUHI_SQUAD_LOOKS.map((look, idx) => (
-            <motion.button
+          {SUHI_SQUAD_LOOKS.map((look) => (
+            <button
               key={look.id}
               type="button"
               onClick={() => openLookModal(look)}
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-30px" }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
               className="group relative aspect-[3/4.2] overflow-hidden rounded-2xl border border-[#6B4036]/12 bg-white text-left suhi-card-shadow"
             >
               <img
-                src={look.posterImage}
+                src={shopifyImg(look.posterImage, 640)}
+                srcSet={shopifySrcSet(look.posterImage, [360, 540, 760])}
+                sizes="(max-width: 640px) 50vw, 25vw"
                 alt={`${look.customerName} wearing ${look.productTitle}`}
-                className="h-full w-full object-cover object-top transition duration-700 group-hover:scale-105"
+                width={500}
+                height={700}
+                decoding="async"
+                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#3B221C]/75 via-[#3B221C]/10 to-transparent" />
 
               {look.videoUrl && (
-                <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#F8F1E8]/90 text-[#9B243D] shadow-sm transition group-hover:scale-110">
-                  <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
+                <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#F8F1E8]/92 text-[#9B243D] shadow-sm transition-transform group-hover:scale-110">
+                  <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
                 </span>
               )}
 
@@ -101,7 +108,7 @@ export function SuhiSquadSection() {
                   Shop {look.customerName}&rsquo;s look <ArrowUpRight className="h-3 w-3" />
                 </span>
               </div>
-            </motion.button>
+            </button>
           ))}
         </div>
       </div>
@@ -109,20 +116,22 @@ export function SuhiSquadSection() {
       {/* Shop Their Look Reel Modal */}
       <AnimatePresence>
         {activeLook && activeProduct && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={() => setActiveLook(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/55 p-4 backdrop-blur-xs"
           >
-            <motion.div
+            <m.div
               role="dialog"
               aria-modal="true"
               aria-label={`${activeLook.customerName} wearing ${activeLook.productTitle}`}
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
               className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-3xl border border-[#6B4036]/15 bg-[#F8F1E8] shadow-2xl md:grid-cols-12"
             >
@@ -130,7 +139,7 @@ export function SuhiSquadSection() {
                 type="button"
                 onClick={() => setActiveLook(null)}
                 aria-label="Close look modal"
-                className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F1E8]/90 text-[#3B221C] shadow-sm hover:bg-white hover:text-[#9B243D]"
+                className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F1E8]/92 text-[#3B221C] shadow-sm hover:bg-white hover:text-[#9B243D]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -139,17 +148,18 @@ export function SuhiSquadSection() {
                 {activeLook.videoUrl ? (
                   <video
                     src={activeLook.videoUrl}
-                    poster={activeLook.posterImage}
+                    poster={shopifyImg(activeLook.posterImage, 720)}
                     controls
                     autoPlay
                     muted
                     loop
                     playsInline
+                    preload="none"
                     className="h-full max-h-[75vh] w-full object-cover"
                   />
                 ) : (
                   <img
-                    src={activeLook.posterImage}
+                    src={shopifyImg(activeLook.posterImage, 720)}
                     alt={activeLook.productTitle}
                     className="h-full w-full object-cover object-top"
                   />
@@ -170,8 +180,10 @@ export function SuhiSquadSection() {
 
                   <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#6B4036]/12 bg-[#FDF9F4] p-3">
                     <img
-                      src={activeProduct.images[0]?.src ?? ""}
+                      src={shopifyImg(activeProduct.images[0]?.src ?? "", 240)}
                       alt={activeProduct.title}
+                      width={64}
+                      height={80}
                       className="h-20 w-16 rounded-xl object-cover object-top"
                     />
                     <div>
@@ -207,7 +219,7 @@ export function SuhiSquadSection() {
                             type="button"
                             disabled={!avail}
                             onClick={() => setSelectedSize(sz)}
-                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                               selectedSize === sz
                                 ? "bg-[#9B243D] text-white"
                                 : avail
@@ -227,7 +239,7 @@ export function SuhiSquadSection() {
                   <button
                     type="button"
                     onClick={handleModalAdd}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#9B243D] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition hover:bg-[#7B1A2F]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#9B243D] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition-colors hover:bg-[#7B1A2F]"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     Add to Bag — {formatINR(activeProduct.price)}
@@ -235,14 +247,14 @@ export function SuhiSquadSection() {
                   <Link
                     href={`/products/${activeProduct.handle}`}
                     onClick={() => setActiveLook(null)}
-                    className="inline-flex w-full items-center justify-center rounded-full border border-[#6B4036]/20 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition hover:bg-[#F2C9D0]/35"
+                    className="inline-flex w-full items-center justify-center rounded-full border border-[#6B4036]/20 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition-colors hover:bg-[#F2C9D0]/35"
                   >
                     View Full Product Details ↗
                   </Link>
                 </div>
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

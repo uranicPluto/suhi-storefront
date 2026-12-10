@@ -12,7 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/lib/catalog";
+import { formatINR, shopifyImg } from "@/lib/format";
 import { SUHI_BRAND } from "@/data/brand";
 import type { DemoOrder } from "@/types/store";
 import { RibbonBow, StarBurst } from "@/components/Motifs";
@@ -134,7 +134,7 @@ export default function CheckoutPage() {
                 <div key={item.key} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-3">
                     <img
-                      src={item.image}
+                      src={shopifyImg(item.image, 180)}
                       alt={item.title}
                       className="h-12 w-9 rounded-lg object-cover object-top"
                     />
@@ -492,7 +492,7 @@ export default function CheckoutPage() {
                 >
                   <div className="flex items-center gap-3">
                     <img
-                      src={item.image}
+                      src={shopifyImg(item.image, 200)}
                       alt={item.title}
                       className="h-16 w-12 rounded-xl object-cover object-top"
                     />
