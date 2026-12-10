@@ -6,7 +6,12 @@ export function formatINR(amount: number): string {
 
 export function shopifyImg(src: string, width = 800): string {
   if (!src) return "";
-  if (!src.includes("shopsuhi.com/cdn/shop")) return src;
+  if (
+    !src.includes("shopsuhi.com/cdn/shop") &&
+    !src.includes("cdn.shopify.com/s/files")
+  ) {
+    return src;
+  }
   if (/[?&]width=\d+/.test(src)) {
     return src.replace(/([?&]width=)\d+/, `$1${width}`);
   }
@@ -18,6 +23,12 @@ export function shopifySrcSet(
   src: string,
   widths: number[] = [480, 720, 1080]
 ): string | undefined {
-  if (!src || !src.includes("shopsuhi.com/cdn/shop")) return undefined;
+  if (
+    !src ||
+    (!src.includes("shopsuhi.com/cdn/shop") &&
+      !src.includes("cdn.shopify.com/s/files"))
+  ) {
+    return undefined;
+  }
   return widths.map((w) => `${shopifyImg(src, w)} ${w}w`).join(", ");
 }

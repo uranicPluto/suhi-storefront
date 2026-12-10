@@ -90,7 +90,9 @@ export default function RootLayout({
     >
       <head>
         <link rel="preconnect" href="https://shopsuhi.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://shopsuhi.com" />
+        <link rel="dns-prefetch" href="https://cdn.shopify.com" />
       </head>
       <body className="min-h-screen flex flex-col bg-[#F8F1E8] text-[#3B221C] antialiased selection:bg-[#F2C9D0] selection:text-[#3B221C]">
         <script
