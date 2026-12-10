@@ -56,7 +56,7 @@ export function ProductCard({
 
   return (
     <article
-      className="group flex flex-col"
+      className="group flex h-full flex-col"
       onMouseEnter={() => {
         setHovered(true);
         setHasHovered(true);
@@ -98,8 +98,8 @@ export function ProductCard({
           )}
         </Link>
 
-        {/* Top Badges */}
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
+        {/* Top Badges — guaranteed clearance from right-edge 44x44 wishlist target */}
+        <div className="pointer-events-none absolute top-2 left-2 right-[54px] flex flex-wrap gap-1 sm:top-3 sm:left-3 sm:right-14 sm:gap-1.5">
           {product.badges.map((badge) => {
             const styles =
               badge === "Bestseller"
@@ -112,7 +112,7 @@ export function ProductCard({
             return (
               <span
                 key={badge}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] shadow-xs ${styles}`}
+                className={`max-w-full truncate rounded-full px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.06em] shadow-xs sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.14em] ${styles}`}
               >
                 {badge}
               </span>
@@ -120,7 +120,7 @@ export function ProductCard({
           })}
         </div>
 
-        {/* Wishlist Heart */}
+        {/* Wishlist Heart (44x44 accessible hit area) */}
         <button
           type="button"
           onClick={(e) => {
@@ -129,13 +129,17 @@ export function ProductCard({
             toggleWishlist(product.handle, product.title);
           }}
           aria-label={wishlisted ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
-          className={`absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border transition-colors duration-200 ${
-            wishlisted
-              ? "border-[#9B243D] bg-[#9B243D] text-white"
-              : "border-[#6B4036]/15 bg-[#F8F1E8]/92 text-[#3B221C] hover:bg-white hover:text-[#9B243D]"
-          }`}
+          className="absolute top-1 right-1 flex h-11 w-11 items-center justify-center rounded-full active:scale-95 sm:top-1.5 sm:right-1.5"
         >
-          <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
+          <span
+            className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-200 sm:h-9 sm:w-9 ${
+              wishlisted
+                ? "border-[#9B243D] bg-[#9B243D] text-white"
+                : "border-[#6B4036]/15 bg-[#F8F1E8]/94 text-[#3B221C] hover:bg-white hover:text-[#9B243D]"
+            }`}
+          >
+            <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${wishlisted ? "fill-current" : ""}`} />
+          </span>
         </button>
 
         {/* Desktop Quick Size Add Tray */}
@@ -176,59 +180,63 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Mobile Quick Bag Button */}
+        {/* Mobile Quick Bag Button (44x44 accessible tap area) */}
         {product.isAvailable && (
           <button
             type="button"
             onClick={handleDefaultAdd}
             aria-label={`Quick add ${product.title}`}
-            className="absolute right-2.5 bottom-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/94 text-[#3B221C] shadow-sm md:hidden"
+            className="absolute right-1 bottom-1 flex h-11 w-11 items-center justify-center rounded-full active:scale-95 md:hidden"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/95 text-[#3B221C] shadow-sm">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
           </button>
         )}
       </div>
 
       {/* Product Metadata */}
-      <div className="mt-3 flex flex-col gap-1 px-0.5">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <span
-              className="h-2.5 w-2.5 rounded-full border border-[#6B4036]/25"
-              style={{ backgroundColor: product.color.hex }}
-              title={product.color.name}
-            />
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[#6B4036]/80">
-              {product.category}
-            </span>
+      <div className="mt-2.5 flex flex-1 flex-col justify-between gap-1 px-0.5 sm:mt-3">
+        <div>
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#6B4036]/25"
+                style={{ backgroundColor: product.color.hex }}
+                title={product.color.name}
+              />
+              <span className="truncate text-[10px] uppercase tracking-[0.12em] text-[#6B4036]/80 sm:text-[11px] sm:tracking-[0.14em]">
+                {product.category}
+              </span>
+            </div>
+            {product.rating !== null && (
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-[#6B4036] sm:text-[11px]">
+                <Star className="h-3 w-3 fill-[#E9C96C] text-[#E9C96C]" />
+                {product.rating.toFixed(1)}
+              </span>
+            )}
           </div>
-          {product.rating !== null && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6B4036]">
-              <Star className="h-3 w-3 fill-[#E9C96C] text-[#E9C96C]" />
-              {product.rating.toFixed(1)}
-            </span>
-          )}
+
+          <Link
+            href={`/products/${product.handle}`}
+            className="mt-0.5 block font-editorial text-[1.05rem] leading-snug font-medium text-[#3B221C] transition-colors group-hover:text-[#9B243D] sm:text-[1.15rem]"
+          >
+            {product.title}
+          </Link>
         </div>
 
-        <Link
-          href={`/products/${product.handle}`}
-          className="font-editorial text-[1.15rem] leading-snug font-medium text-[#3B221C] transition-colors group-hover:text-[#9B243D]"
-        >
-          {product.title}
-        </Link>
-
-        <div className="flex items-baseline gap-2">
-          <span className="text-sm font-semibold text-[#3B221C]">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 pt-0.5">
+          <span className="text-xs font-semibold text-[#3B221C] sm:text-sm">
             {product.variants.some((v) => v.price !== product.price)
               ? `From ${formatINR(product.price)}`
               : formatINR(product.price)}
           </span>
           {product.compareAtPrice && product.compareAtPrice > product.price && (
             <>
-              <span className="text-xs text-[#6B4036]/55 line-through">
+              <span className="text-[11px] text-[#6B4036]/55 line-through sm:text-xs">
                 {formatINR(product.compareAtPrice)}
               </span>
-              <span className="text-[11px] font-medium text-[#9B243D]">
+              <span className="text-[10px] font-medium text-[#9B243D] sm:text-[11px]">
                 Save {Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}%
               </span>
             </>

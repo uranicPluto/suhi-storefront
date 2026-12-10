@@ -39,6 +39,7 @@ export function ProductDetailView({
   const router = useRouter();
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
   const ctaRef = useRef<HTMLDivElement>(null);
+  const mobileTrackRef = useRef<HTMLDivElement>(null);
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -81,16 +82,57 @@ export function ProductDetailView({
     );
   }, [product.variants, selectedSize, selectedSecondary, secondaryOption]);
 
+  // Show sticky mobile Add to Bag bar ONLY after scrolling past the inline CTA button
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setShowStickyBar(!entry.isIntersecting);
-      },
-      { threshold: 0.1 }
-    );
-    if (ctaRef.current) observer.observe(ctaRef.current);
-    return () => observer.disconnect();
+    const checkScroll = () => {
+      if (!ctaRef.current) return;
+      const rect = ctaRef.current.getBoundingClientRect();
+      const pastCta = window.scrollY > 240 && rect.bottom < 0;
+      setShowStickyBar(pastCta);
+    };
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", checkScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", checkScroll);
+    };
   }, []);
+
+  // Body scroll lock & Escape handler when Zoom or Size Guide modal is open
+  useEffect(() => {
+    if (!zoomOpen && !sizeGuideOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setZoomOpen(false);
+        setSizeGuideOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [zoomOpen, sizeGuideOpen]);
+
+  const selectGallerySlide = (idx: number) => {
+    setActiveImageIdx(idx);
+    if (mobileTrackRef.current) {
+      const width = mobileTrackRef.current.clientWidth;
+      mobileTrackRef.current.scrollTo({ left: idx * width, behavior: "smooth" });
+    }
+  };
+
+  const handleMobileGalleryScroll = () => {
+    if (!mobileTrackRef.current) return;
+    const { scrollLeft, clientWidth } = mobileTrackRef.current;
+    if (clientWidth <= 0) return;
+    const nextIdx = Math.round(scrollLeft / clientWidth);
+    if (nextIdx !== activeImageIdx && nextIdx >= 0 && nextIdx < product.images.length) {
+      setActiveImageIdx(nextIdx);
+    }
+  };
 
   const wishlisted = isWishlisted(product.handle);
   const currentImg = product.images[activeImageIdx] ?? product.images[0];
@@ -115,9 +157,9 @@ export function ProductDetailView({
   const displayCompare = activeVariant?.compareAtPrice ?? product.compareAtPrice;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div className="mx-auto max-w-7xl px-3.5 pt-5 pb-24 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-[#6B4036]/80">
+      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-[#6B4036]/80 sm:mb-6 sm:gap-2">
         <Link href="/" className="hover:text-[#9B243D]">Home</Link>
         <span>/</span>
         <Link href="/shop" className="hover:text-[#9B243D]">Shop</Link>
@@ -129,23 +171,23 @@ export function ProductDetailView({
           {product.category}
         </Link>
         <span>/</span>
-        <span className="font-medium text-[#3B221C]">{product.title}</span>
+        <span className="truncate font-medium text-[#3B221C]">{product.title}</span>
       </nav>
 
       {/* Main PDP Split */}
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left: Multi-Angle Gallery with Zoom */}
-        <div className="flex flex-col-reverse gap-4 sm:flex-row lg:col-span-7">
-          {/* Thumbnails */}
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Swipeable Mobile Gallery + Desktop Zoom Gallery */}
+        <div className="flex flex-col gap-3 sm:flex-row-reverse lg:col-span-7 lg:flex-row lg:gap-4">
+          {/* Desktop/Tablet Thumbnails */}
           {product.images.length > 1 && (
-            <div className="flex gap-2.5 overflow-x-auto pb-1 sm:w-20 sm:flex-col sm:overflow-y-auto sm:pb-0">
+            <div className="hidden gap-2.5 overflow-y-auto sm:flex sm:w-20 sm:flex-col">
               {product.images.map((img, idx) => (
                 <button
                   key={`${img.src}-${idx}`}
                   type="button"
-                  onClick={() => setActiveImageIdx(idx)}
+                  onClick={() => selectGallerySlide(idx)}
                   aria-label={`View image ${idx + 1}`}
-                  className={`aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-xl border transition sm:w-full ${
+                  className={`aspect-[3/4] w-full shrink-0 overflow-hidden rounded-xl border transition ${
                     idx === activeImageIdx
                       ? "border-[#9B243D] ring-2 ring-[#9B243D]/25"
                       : "border-[#6B4036]/15 opacity-75 hover:opacity-100"
@@ -164,8 +206,116 @@ export function ProductDetailView({
             </div>
           )}
 
-          {/* Primary Image Stage */}
-          <div className="relative flex-1">
+          {/* Mobile Touch Swipeable Gallery (< sm) */}
+          <div className="relative sm:hidden">
+            <div
+              ref={mobileTrackRef}
+              onScroll={handleMobileGalleryScroll}
+              className="flex snap-x snap-mandatory overflow-x-auto rounded-[1.5rem] border border-[#6B4036]/15 bg-[#FDF9F4] no-scrollbar suhi-shadow"
+            >
+              {product.images.map((img, idx) => (
+                <div
+                  key={`${img.src}-mob-${idx}`}
+                  onClick={() => {
+                    setActiveImageIdx(idx);
+                    setZoomOpen(true);
+                  }}
+                  className="aspect-[3/4] w-full shrink-0 snap-center"
+                >
+                  <img
+                    src={shopifyImg(img.src, 900)}
+                    srcSet={shopifySrcSet(img.src, [480, 720, 960])}
+                    sizes="100vw"
+                    alt={`${product.title} view ${idx + 1}`}
+                    width={720}
+                    height={960}
+                    loading={idx === 0 ? "eager" : "lazy"}
+                    fetchPriority={idx === 0 ? "high" : "auto"}
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Mobile Badges */}
+            <div className="pointer-events-none absolute top-3 left-3 flex max-w-[calc(100%-5rem)] flex-wrap gap-1.5">
+              {product.badges.map((badge) => (
+                <span
+                  key={badge}
+                  className="rounded-full bg-[#9B243D] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F8F1E8] shadow-xs"
+                >
+                  {badge}
+                </span>
+              ))}
+            </div>
+
+            {/* Mobile Zoom Trigger */}
+            <button
+              type="button"
+              onClick={() => setZoomOpen(true)}
+              aria-label="Open full screen zoom"
+              className="absolute right-3 bottom-3 flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/94 px-3 py-1.5 text-[11px] font-semibold text-[#3B221C] shadow-sm"
+            >
+              <ZoomIn className="h-3.5 w-3.5 text-[#9B243D]" />
+              Zoom
+            </button>
+
+            {/* Mobile Image Counter */}
+            {product.images.length > 1 && (
+              <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-[#3B221C]/75 px-2.5 py-1 text-[10px] font-semibold text-[#F8F1E8]">
+                {activeImageIdx + 1} / {product.images.length}
+              </span>
+            )}
+          </div>
+
+          {/* Mobile Swipe Dots & Thumbnail Strip */}
+          {product.images.length > 1 && (
+            <div className="flex flex-col items-center gap-2.5 sm:hidden">
+              <div className="flex items-center gap-1.5" aria-label="Gallery slide indicators">
+                {product.images.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => selectGallerySlide(idx)}
+                    aria-label={`Go to slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all ${
+                      idx === activeImageIdx
+                        ? "w-6 bg-[#9B243D]"
+                        : "w-2 bg-[#6B4036]/30"
+                    }`}
+                  />
+                ))}
+              </div>
+              <div className="flex w-full gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+                {product.images.map((img, idx) => (
+                  <button
+                    key={`${img.src}-mthumb-${idx}`}
+                    type="button"
+                    onClick={() => selectGallerySlide(idx)}
+                    aria-label={`Select angle ${idx + 1}`}
+                    className={`aspect-[3/4] w-14 shrink-0 overflow-hidden rounded-xl border transition ${
+                      idx === activeImageIdx
+                        ? "border-[#9B243D] ring-2 ring-[#9B243D]/25"
+                        : "border-[#6B4036]/15 opacity-75"
+                    }`}
+                  >
+                    <img
+                      src={shopifyImg(img.src, 180)}
+                      alt={`${product.title} angle ${idx + 1}`}
+                      width={56}
+                      height={75}
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Desktop/Tablet Primary Image Stage */}
+          <div className="relative hidden flex-1 sm:block">
             <div
               onClick={() => setZoomOpen(true)}
               onMouseMove={(e) => {
@@ -221,7 +371,7 @@ export function ProductDetailView({
                   setZoomOpen(true);
                 }}
                 aria-label="Open full screen zoom"
-                className="absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/90 px-3 py-1.5 text-[11px] font-semibold text-[#3B221C] shadow-sm backdrop-blur-xs"
+                className="absolute right-4 bottom-4 flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#6B4036]/15 bg-[#F8F1E8]/92 px-3.5 py-1.5 text-[11px] font-semibold text-[#3B221C] shadow-sm"
               >
                 <ZoomIn className="h-3.5 w-3.5 text-[#9B243D]" />
                 Zoom
@@ -233,25 +383,25 @@ export function ProductDetailView({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveImageIdx(
-                        (prev) => (prev - 1 + product.images.length) % product.images.length
+                      selectGallerySlide(
+                        (activeImageIdx - 1 + product.images.length) % product.images.length
                       );
                     }}
                     aria-label="Previous image"
-                    className="absolute top-1/2 left-3 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#F8F1E8]/85 text-[#3B221C] shadow-sm backdrop-blur-xs transition hover:bg-white"
+                    className="absolute top-1/2 left-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#F8F1E8]/90 text-[#3B221C] shadow-sm transition hover:bg-white"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="h-5 w-5" />
                   </button>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setActiveImageIdx((prev) => (prev + 1) % product.images.length);
+                      selectGallerySlide((activeImageIdx + 1) % product.images.length);
                     }}
                     aria-label="Next image"
-                    className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#F8F1E8]/85 text-[#3B221C] shadow-sm backdrop-blur-xs transition hover:bg-white"
+                    className="absolute top-1/2 right-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#F8F1E8]/90 text-[#3B221C] shadow-sm transition hover:bg-white"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-5 w-5" />
                   </button>
                 </>
               )}
@@ -261,14 +411,14 @@ export function ProductDetailView({
 
         {/* Right: Product Info & Purchase Column */}
         <div className="lg:col-span-5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="editorial-label text-[#9B243D]">
               SUHI {product.category}
             </span>
             {product.rating !== null && (
               <a
                 href="#reviews"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] px-3 py-1 text-xs font-medium text-[#3B221C]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] px-3 py-1 text-xs font-medium text-[#3B221C]"
               >
                 <Star className="h-3.5 w-3.5 fill-[#E9C96C] text-[#E9C96C]" />
                 <span>{product.rating.toFixed(1)}</span>
@@ -279,12 +429,12 @@ export function ProductDetailView({
             )}
           </div>
 
-          <h1 className="mt-2 font-editorial text-4xl leading-tight font-semibold text-[#3B221C] sm:text-5xl">
+          <h1 className="mt-2 font-editorial text-3xl leading-tight font-semibold text-[#3B221C] sm:text-5xl">
             {product.title}
           </h1>
 
           {/* Price */}
-          <div className="mt-3 flex flex-wrap items-baseline gap-3">
+          <div className="mt-3 flex flex-wrap items-baseline gap-2.5 sm:gap-3">
             <span className="text-2xl font-bold text-[#3B221C]">
               {formatINR(displayPrice)}
             </span>
@@ -303,20 +453,20 @@ export function ProductDetailView({
             </span>
           </div>
 
-          {/* Available Colour Variants (sibling colorways) */}
+          {/* Available Colour Variants */}
           {siblingColorways.length > 1 && (
-            <div className="mt-6 border-t border-[#6B4036]/12 pt-5">
+            <div className="mt-5 border-t border-[#6B4036]/12 pt-4 sm:mt-6 sm:pt-5">
               <p className="editorial-label mb-2.5 text-[#6B4036]">
                 Colour: <span className="text-[#3B221C]">{product.color.name}</span>
               </p>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 {siblingColorways.map((sib) => {
                   const isCurrent = sib.handle === product.handle;
                   return (
                     <Link
                       key={sib.handle}
                       href={`/products/${sib.handle}`}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                         isCurrent
                           ? "border-[#9B243D] bg-[#F2C9D0]/45 text-[#3B221C]"
                           : "border-[#6B4036]/20 bg-[#FDF9F4] text-[#6B4036] hover:border-[#9B243D]"
@@ -334,9 +484,9 @@ export function ProductDetailView({
             </div>
           )}
 
-          {/* Secondary Variant Option (e.g., Padding or Straps) */}
+          {/* Secondary Variant Option */}
           {secondaryOption && (
-            <div className="mt-6 border-t border-[#6B4036]/12 pt-5">
+            <div className="mt-5 border-t border-[#6B4036]/12 pt-4 sm:mt-6 sm:pt-5">
               <p className="editorial-label mb-2.5 text-[#6B4036]">
                 {secondaryOption.name}:{" "}
                 <span className="text-[#3B221C]">{selectedSecondary}</span>
@@ -349,7 +499,7 @@ export function ProductDetailView({
                       key={val}
                       type="button"
                       onClick={() => setSelectedSecondary(val)}
-                      className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition ${
+                      className={`min-h-[44px] rounded-full px-4 py-2 text-xs font-semibold capitalize transition ${
                         active
                           ? "bg-[#3B221C] text-[#F8F1E8]"
                           : "border border-[#6B4036]/20 bg-[#FDF9F4] text-[#3B221C] hover:border-[#9B243D]"
@@ -365,8 +515,8 @@ export function ProductDetailView({
 
           {/* Size Selector */}
           {sizeOption && (
-            <div className="mt-6 border-t border-[#6B4036]/12 pt-5">
-              <div className="mb-2.5 flex items-center justify-between">
+            <div className="mt-5 border-t border-[#6B4036]/12 pt-4 sm:mt-6 sm:pt-5">
+              <div className="mb-2 flex items-center justify-between">
                 <p className="editorial-label text-[#6B4036]">
                   Select Size:{" "}
                   <span className="text-[#3B221C]">{selectedSize}</span>
@@ -374,7 +524,7 @@ export function ProductDetailView({
                 <button
                   type="button"
                   onClick={() => setSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9B243D] underline-offset-4 hover:underline"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-1 text-xs font-semibold text-[#9B243D] underline-offset-4 hover:underline"
                 >
                   <Ruler className="h-3.5 w-3.5" /> Size Guide &amp; Fit
                 </button>
@@ -395,7 +545,7 @@ export function ProductDetailView({
                       type="button"
                       disabled={!available}
                       onClick={() => setSelectedSize(sz)}
-                      className={`min-w-[48px] rounded-full px-4 py-2.5 text-xs font-semibold transition ${
+                      className={`min-h-[44px] min-w-[50px] rounded-full px-4 py-2 text-xs font-semibold transition ${
                         active
                           ? "bg-[#9B243D] text-[#F8F1E8] shadow-sm"
                           : available
@@ -418,13 +568,13 @@ export function ProductDetailView({
           )}
 
           {/* Primary Purchase CTAs */}
-          <div ref={ctaRef} className="mt-7 space-y-3">
+          <div ref={ctaRef} className="mt-6 space-y-3 sm:mt-7">
             <div className="flex gap-2.5">
               <button
                 type="button"
                 disabled={!activeVariant?.available}
                 onClick={handleAddToBag}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#9B243D] py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] shadow-md transition hover:bg-[#7B1A2F] disabled:cursor-not-allowed disabled:bg-[#6B4036]/40"
+                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#9B243D] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] shadow-md transition hover:bg-[#7B1A2F] disabled:cursor-not-allowed disabled:bg-[#6B4036]/40 sm:tracking-[0.2em]"
               >
                 <ShoppingBag className="h-4 w-4" />
                 {activeVariant?.available
@@ -450,7 +600,7 @@ export function ProductDetailView({
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full rounded-full border border-[#3B221C] bg-[#3B221C] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition hover:bg-transparent hover:text-[#3B221C]"
+                className="min-h-[46px] w-full rounded-full border border-[#3B221C] bg-[#3B221C] py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition hover:bg-transparent hover:text-[#3B221C] sm:tracking-[0.2em]"
               >
                 Buy Now — Express Checkout ↗
               </button>
@@ -485,12 +635,12 @@ export function ProductDetailView({
 
           {/* Detail Accordions */}
           <div className="mt-6 divide-y divide-[#6B4036]/15 border-y border-[#6B4036]/15">
-            {/* Fit & Silhouette */}
             <div>
               <button
                 type="button"
+                aria-expanded={openAccordion === "fit"}
                 onClick={() => setOpenAccordion(openAccordion === "fit" ? "" : "fit")}
-                className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
+                className="flex min-h-[48px] w-full items-center justify-between py-3.5 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
               >
                 <span>Fit, Silhouette &amp; Length</span>
                 <ChevronDown
@@ -524,14 +674,14 @@ export function ProductDetailView({
               )}
             </div>
 
-            {/* Fabric & Care */}
             <div>
               <button
                 type="button"
+                aria-expanded={openAccordion === "fabric"}
                 onClick={() =>
                   setOpenAccordion(openAccordion === "fabric" ? "" : "fabric")
                 }
-                className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
+                className="flex min-h-[48px] w-full items-center justify-between py-3.5 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
               >
                 <span>Fabric, Print &amp; Care</span>
                 <ChevronDown
@@ -567,14 +717,14 @@ export function ProductDetailView({
               )}
             </div>
 
-            {/* Delivery & Exchanges */}
             <div>
               <button
                 type="button"
+                aria-expanded={openAccordion === "delivery"}
                 onClick={() =>
                   setOpenAccordion(openAccordion === "delivery" ? "" : "delivery")
                 }
-                className="flex w-full items-center justify-between py-4 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
+                className="flex min-h-[48px] w-full items-center justify-between py-3.5 text-left text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C]"
               >
                 <span>Delivery, COD &amp; Exchanges</span>
                 <ChevronDown
@@ -611,9 +761,9 @@ export function ProductDetailView({
       {/* Customer Reviews & #SUHISQUAD Styling */}
       <section
         id="reviews"
-        className="mt-16 rounded-[2rem] border border-[#6B4036]/12 bg-[#FDF9F4] p-6 sm:p-10"
+        className="mt-12 rounded-[1.75rem] border border-[#6B4036]/12 bg-[#FDF9F4] p-5 sm:mt-16 sm:rounded-[2rem] sm:p-10"
       >
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <div className="mb-2 inline-flex items-center gap-2 text-[#9B243D]">
               <StarBurst className="h-3.5 w-3.5" />
@@ -626,13 +776,13 @@ export function ProductDetailView({
             </h2>
 
             {product.reviews.length > 0 ? (
-              <div className="mt-6 space-y-4">
+              <div className="mt-5 space-y-4">
                 {product.reviews.map((rev, idx) => (
                   <div
                     key={idx}
                     className="rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8] p-4"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
                         {Array.from({ length: rev.rating }).map((_, s) => (
                           <Star
@@ -663,7 +813,7 @@ export function ProductDetailView({
                   href={SUHI_BRAND.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9B243D] hover:underline"
+                  className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#9B243D] hover:underline"
                 >
                   <MessageCircle className="h-3.5 w-3.5" /> Ask our stylists about sizing or custom length ↗
                 </a>
@@ -708,8 +858,8 @@ export function ProductDetailView({
       </section>
 
       {/* You May Also Like */}
-      <section className="mt-16">
-        <div className="mb-8 flex items-end justify-between">
+      <section className="mt-12 sm:mt-16">
+        <div className="mb-6 flex items-end justify-between gap-2 sm:mb-8">
           <div>
             <p className="editorial-label text-[#9B243D]">COMPLETE THE WARDROBE</p>
             <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#3B221C] sm:text-4xl">
@@ -718,19 +868,19 @@ export function ProductDetailView({
           </div>
           <Link
             href="/shop"
-            className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B243D] hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.16em] text-[#9B243D] hover:underline"
           >
             Shop All ↗
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {relatedProducts.map((rel) => (
             <ProductCard key={rel.id} product={rel} />
           ))}
         </div>
       </section>
 
-      {/* Sticky Add to Bag Bar on Mobile */}
+      {/* Sticky Add to Bag Bar on Mobile (appears only after scrolling past inline CTA) */}
       <AnimatePresence>
         {showStickyBar && activeVariant?.available && (
           <m.div
@@ -738,11 +888,11 @@ export function ProductDetailView({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-[#6B4036]/15 bg-[#FDF9F4]/95 px-4 py-3 shadow-2xl backdrop-blur-md md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-[#6B4036]/15 bg-[#FDF9F4]/96 px-3.5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md md:hidden"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate font-editorial text-lg font-semibold text-[#3B221C]">
+                <p className="truncate font-editorial text-base font-semibold text-[#3B221C] sm:text-lg">
                   {product.title}
                 </p>
                 <p className="text-xs text-[#6B4036]">
@@ -753,7 +903,7 @@ export function ProductDetailView({
               <button
                 type="button"
                 onClick={handleAddToBag}
-                className="shrink-0 rounded-full bg-[#9B243D] px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8]"
+                className="min-h-[44px] shrink-0 rounded-full bg-[#9B243D] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#F8F1E8]"
               >
                 Add to Bag
               </button>
@@ -774,13 +924,13 @@ export function ProductDetailView({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setZoomOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/85 p-4 backdrop-blur-sm"
           >
             <button
               type="button"
               onClick={() => setZoomOpen(false)}
               aria-label="Close zoom modal"
-              className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F1E8] text-[#3B221C]"
+              className="absolute top-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#F8F1E8] text-[#3B221C] shadow-lg"
             >
               <X className="h-5 w-5" />
             </button>
@@ -788,7 +938,7 @@ export function ProductDetailView({
               src={shopifyImg(currentImg.src, 1800)}
               alt={product.title}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl"
+              className="max-h-[86vh] max-w-full rounded-2xl object-contain shadow-2xl"
             />
           </m.div>
         )}
@@ -806,20 +956,20 @@ export function ProductDetailView({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => setSizeGuideOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#3B221C]/55 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#3B221C]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           >
             <m.div
-              initial={{ scale: 0.96, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.96, opacity: 0 }}
+              initial={{ scale: 0.96, y: 24, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.96, y: 24, opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#6B4036]/15 bg-[#F8F1E8] p-6 shadow-2xl sm:p-8"
+              className="max-h-[88vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-[#6B4036]/15 bg-[#F8F1E8] p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:p-8"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6B4036]/15 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6B4036]/15 pb-3.5">
                 <div>
                   <p className="editorial-label text-[#9B243D]">SUHI FIT GUIDE</p>
-                  <h3 className="font-editorial text-3xl font-semibold text-[#3B221C]">
+                  <h3 className="font-editorial text-2xl font-semibold text-[#3B221C] sm:text-3xl">
                     Body Measurements ({sizeUnit === "in" ? "Inches" : "CM"})
                   </h3>
                 </div>
@@ -827,18 +977,20 @@ export function ProductDetailView({
                   <div className="inline-flex rounded-full border border-[#6B4036]/20 bg-[#FDF9F4] p-0.5 text-xs font-semibold">
                     <button
                       type="button"
+                      aria-pressed={sizeUnit === "in"}
                       onClick={() => setSizeUnit("in")}
-                      className={`rounded-full px-3 py-1 transition ${
-                        sizeUnit === "in" ? "bg-[#9B243D] text-white" : "text-[#6B4036]"
+                      className={`min-h-[38px] min-w-[44px] rounded-full px-3 py-1 transition-colors duration-150 ${
+                        sizeUnit === "in" ? "bg-[#9B243D] text-white" : "bg-transparent text-[#6B4036]"
                       }`}
                     >
                       IN
                     </button>
                     <button
                       type="button"
+                      aria-pressed={sizeUnit === "cm"}
                       onClick={() => setSizeUnit("cm")}
-                      className={`rounded-full px-3 py-1 transition ${
-                        sizeUnit === "cm" ? "bg-[#9B243D] text-white" : "text-[#6B4036]"
+                      className={`min-h-[38px] min-w-[44px] rounded-full px-3 py-1 transition-colors duration-150 ${
+                        sizeUnit === "cm" ? "bg-[#9B243D] text-white" : "bg-transparent text-[#6B4036]"
                       }`}
                     >
                       CM
@@ -848,21 +1000,21 @@ export function ProductDetailView({
                     type="button"
                     onClick={() => setSizeGuideOpen(false)}
                     aria-label="Close size guide"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#6B4036]/15"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] text-[#3B221C]"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
               </div>
 
-              <div className="mt-5 overflow-hidden rounded-2xl border border-[#6B4036]/15 bg-[#FDF9F4]">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-[#F2C9D0]/45 text-xs uppercase tracking-[0.14em] text-[#3B221C]">
+              <div className="mt-4 overflow-x-auto rounded-2xl border border-[#6B4036]/15 bg-[#FDF9F4]">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-[#F2C9D0]/45 text-[11px] uppercase tracking-[0.12em] text-[#3B221C] sm:text-xs">
                     <tr>
-                      <th className="px-4 py-3">Size</th>
-                      <th className="px-4 py-3">Bust</th>
-                      <th className="px-4 py-3">Waist</th>
-                      <th className="px-4 py-3">Hip</th>
+                      <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Size</th>
+                      <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Bust</th>
+                      <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Waist</th>
+                      <th className="px-2.5 py-2.5 sm:px-4 sm:py-3">Hip</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#6B4036]/12">
@@ -874,12 +1026,12 @@ export function ProductDetailView({
                       };
                       return (
                         <tr key={row.size} className="hover:bg-[#F8F1E8]">
-                          <td className="px-4 py-2.5 font-semibold text-[#9B243D]">
+                          <td className="px-2.5 py-2 font-semibold text-[#9B243D] sm:px-4 sm:py-2.5">
                             {row.size}
                           </td>
-                          <td className="px-4 py-2.5 text-[#3B221C]">{fmt(row.bust)}</td>
-                          <td className="px-4 py-2.5 text-[#3B221C]">{fmt(row.waist)}</td>
-                          <td className="px-4 py-2.5 text-[#3B221C]">{fmt(row.hip)}</td>
+                          <td className="px-2.5 py-2 text-[#3B221C] sm:px-4 sm:py-2.5">{fmt(row.bust)}</td>
+                          <td className="px-2.5 py-2 text-[#3B221C] sm:px-4 sm:py-2.5">{fmt(row.waist)}</td>
+                          <td className="px-2.5 py-2 text-[#3B221C] sm:px-4 sm:py-2.5">{fmt(row.hip)}</td>
                         </tr>
                       );
                     })}
@@ -887,7 +1039,7 @@ export function ProductDetailView({
                 </table>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:mt-5 sm:grid-cols-3 sm:gap-3">
                 <div className="rounded-2xl border border-[#6B4036]/12 bg-[#FDF9F4] p-3.5 text-xs">
                   <p className="font-semibold text-[#9B243D]">01. Bust</p>
                   <p className="mt-1 text-[#6B4036]">
@@ -908,7 +1060,7 @@ export function ProductDetailView({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-[#E9C96C]/35 p-4 text-xs text-[#3B221C]">
+              <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-[#E9C96C]/35 p-4 text-xs text-[#3B221C] sm:mt-5">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#9B243D]" />
                 <p>
                   In case you are between sizes, most tie-back Suhi tops and corset dresses feature elasticated holds &amp; adjustable ties — or message us on WhatsApp ({SUHI_BRAND.whatsappDisplay}) for free custom length on prepaid orders!

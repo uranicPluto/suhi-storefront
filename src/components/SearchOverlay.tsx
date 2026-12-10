@@ -37,6 +37,15 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
     return () => window.removeEventListener("keydown", onKey);
   }, [isSearchOpen, setIsSearchOpen]);
 
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isSearchOpen]);
+
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
@@ -60,27 +69,30 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
           />
           <m.div
             key="search-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search SUHI products"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-0 z-50 mx-auto max-h-[85vh] max-w-5xl overflow-y-auto rounded-b-3xl border-x border-b border-[#6B4036]/15 bg-[#F8F1E8] p-6 shadow-2xl sm:p-8 will-change-transform"
+            className="fixed inset-x-0 top-0 z-50 mx-auto max-h-[88vh] max-w-5xl overflow-y-auto overscroll-contain rounded-b-3xl border-x border-b border-[#6B4036]/15 bg-[#F8F1E8] px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-6 shadow-2xl sm:p-8 will-change-transform"
           >
-            <div className="flex items-center gap-3 border-b border-[#6B4036]/20 pb-4">
-              <Search className="h-5 w-5 text-[#9B243D]" />
+            <div className="flex items-center gap-2 border-b border-[#6B4036]/20 pb-3 sm:gap-3 sm:pb-4">
+              <Search className="h-5 w-5 shrink-0 text-[#9B243D]" />
               <input
                 autoFocus
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search corsets, kantha dresses, tie-dye tops, Bagru prints..."
-                className="w-full bg-transparent text-base text-[#3B221C] placeholder-[#6B4036]/55 focus:outline-none sm:text-lg"
+                placeholder="Search corsets, kantha dresses, tie-dye..."
+                className="min-h-[44px] w-full bg-transparent text-base text-[#3B221C] placeholder-[#6B4036]/55 focus:outline-none sm:text-lg"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="text-xs font-medium uppercase tracking-[0.14em] text-[#6B4036] hover:text-[#9B243D]"
+                  className="min-h-[40px] px-2 text-xs font-medium uppercase tracking-[0.14em] text-[#6B4036] hover:text-[#9B243D]"
                 >
                   Clear
                 </button>
@@ -89,9 +101,9 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
                 aria-label="Close search"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#6B4036]/15 text-[#6B4036] hover:bg-white"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] text-[#6B4036] hover:bg-white"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
@@ -102,7 +114,7 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
                   key={term}
                   type="button"
                   onClick={() => setQuery(term)}
-                  className="rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] px-3 py-1 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:bg-[#F2C9D0]/40"
+                  className="min-h-[38px] rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] px-3.5 py-1 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:bg-[#F2C9D0]/40"
                 >
                   {term}
                 </button>
@@ -110,14 +122,14 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
             </div>
 
             <div className="mt-6">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p className="editorial-label text-[#6B4036]">
                   {query ? `Matching Styles (${results.length})` : "Most Searched Suhi Favourites"}
                 </p>
                 <Link
                   href={query ? `/shop?q=${encodeURIComponent(query)}` : "/shop"}
                   onClick={() => setIsSearchOpen(false)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#9B243D] hover:underline"
+                  className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#9B243D] hover:underline"
                 >
                   View Full Catalogue <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
@@ -128,7 +140,7 @@ export function SearchOverlay({ searchItems }: { searchItems: LiteSearchItem[] }
                   Nothing matched &ldquo;{query}&rdquo; — try searching &ldquo;corset&rdquo;, &ldquo;dress&rdquo;, &ldquo;rohi&rdquo;, or &ldquo;tie-dye&rdquo;.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
                   {results.map((item) => (
                     <Link
                       key={item.id}

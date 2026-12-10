@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, CheckCircle2, MessageCircle } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronDown, MessageCircle } from "lucide-react";
 import { SUHI_BRAND } from "@/data/brand";
 import { RibbonBow, StarBurst } from "@/components/Motifs";
 
@@ -17,10 +17,39 @@ function InstagramIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
   );
 }
 
+const SHOP_LINKS = [
+  { label: "Shop All", href: "/shop" },
+  { label: "New In", href: "/collections/new-in" },
+  { label: "Tops", href: "/collections/tops" },
+  { label: "Dresses", href: "/collections/dresses" },
+  { label: "Co-ords", href: "/collections/co-ords" },
+  { label: "Skirts & Skorts", href: "/collections/skirts" },
+  { label: "Steal Deals", href: "/collections/discounted" },
+];
+
+const EDITS_LINKS = [
+  { label: "About Suhi (Our Story)", href: "/about" },
+  { label: "Madam Un-Sanskari", href: "/collections/madam-unsanskari" },
+  { label: "Tattva Craft Edit", href: "/collections/tattva-2-1" },
+  { label: "Tropical Ties (Tie-Dye)", href: "/collections/tropical-ties" },
+  { label: "Bestsellers ♡", href: "/collections/bestseller" },
+  { label: "Wishlist & Orders", href: "/account" },
+  { label: "Contact & Custom Fit", href: "/contact" },
+];
+
+const POLICY_LINKS = [
+  { label: "Shipping Policy", href: "/policies/shipping" },
+  { label: "Return & Refund Policy", href: "/policies/returns" },
+  { label: "Privacy Policy", href: "/policies/privacy" },
+  { label: "Terms of Service", href: "/policies/terms" },
+];
+
 export function Footer() {
   const pathname = usePathname();
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [subscribed, setSubscribed] = useState(false);
+  const [openAccordion, setOpenAccordion] = useState<string | null>("shop");
 
   const hideFloatingWhatsApp =
     pathname.startsWith("/checkout") ||
@@ -29,25 +58,34 @@ export function Footer() {
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    const cleaned = email.trim();
+    if (!cleaned || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setEmailError("Please enter a valid email address.");
+      return;
+    }
+    setEmailError(null);
     setSubscribed(true);
     setEmail("");
   };
 
+  const toggleAccordion = (key: string) => {
+    setOpenAccordion((prev) => (prev === key ? null : key));
+  };
+
   return (
-    <footer className="cv-auto mt-20 border-t border-[#6B4036]/15 bg-[#FDF9F4] text-[#3B221C]">
+    <footer className="cv-auto mt-14 border-t border-[#6B4036]/15 bg-[#FDF9F4] text-[#3B221C] sm:mt-20">
       {/* Newsletter Campaign Section */}
-      <section className="border-b border-[#6B4036]/12 bg-[#F2C9D0]/35 px-4 py-14 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-8 text-center lg:flex-row lg:text-left">
+      <section className="border-b border-[#6B4036]/12 bg-[#F2C9D0]/35 px-3.5 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 text-center sm:gap-8 lg:flex-row lg:text-left">
           <div className="max-w-lg">
             <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#FDF9F4] px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#9B243D]">
               <RibbonBow className="h-4 w-5" />
               <span>Join The Suhi List</span>
             </div>
-            <h2 className="font-editorial text-4xl font-semibold tracking-tight text-[#3B221C] sm:text-5xl">
+            <h2 className="font-editorial text-3xl font-semibold tracking-tight text-[#3B221C] sm:text-5xl">
               STAY A LITTLE SUHI.
             </h2>
-            <p className="mt-2 text-sm text-[#6B4036] sm:text-base">
+            <p className="mt-2 text-xs leading-relaxed text-[#6B4036] sm:text-base">
               A little love, a little fashion, straight to your inbox — early access to small-batch Jaipur drops and steal deals.
             </p>
           </div>
@@ -60,21 +98,32 @@ export function Footer() {
               </div>
             ) : (
               <form
+                noValidate
                 onSubmit={handleSubscribe}
                 className="flex flex-col gap-2.5 sm:flex-row"
               >
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  aria-label="Email address for newsletter"
-                  className="flex-1 rounded-full border border-[#6B4036]/25 bg-white px-5 py-3.5 text-sm text-[#3B221C] placeholder-[#6B4036]/55 focus:border-[#9B243D] focus:outline-none"
-                />
+                <div className="flex-1 text-left">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (emailError) setEmailError(null);
+                    }}
+                    placeholder="Enter your email address"
+                    aria-label="Email address for newsletter"
+                    aria-invalid={Boolean(emailError)}
+                    className="min-h-[48px] w-full rounded-full border border-[#6B4036]/25 bg-white px-5 py-3 text-sm text-[#3B221C] placeholder-[#6B4036]/55 focus:border-[#9B243D] focus:outline-none"
+                  />
+                  {emailError && (
+                    <p className="mt-1.5 pl-4 text-xs font-medium text-[#9B243D]" role="alert">
+                      {emailError}
+                    </p>
+                  )}
+                </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#9B243D] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition hover:bg-[#7B1A2F]"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 self-start rounded-full bg-[#9B243D] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition hover:bg-[#7B1A2F] sm:w-auto"
                 >
                   Subscribe <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
@@ -84,8 +133,8 @@ export function Footer() {
         </div>
       </section>
 
-      {/* Main Footer Grid */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:px-8">
+      {/* Main Footer Grid (Accordions on mobile, Columns on md+) */}
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-3.5 py-10 sm:px-6 md:grid-cols-2 md:gap-10 md:py-14 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-4">
           <div className="flex items-center gap-2">
             <StarBurst className="h-4 w-4 text-[#9B243D]" />
@@ -96,12 +145,12 @@ export function Footer() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#6B4036]">
             Contemporary Indian womenswear rooted in Jaipur craftsmanship. Handcrafted, made-to-order garments named after Sudha &amp; Priyanshi.
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             <a
               href={SUHI_BRAND.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#6B4036]/20 bg-[#F8F1E8] px-3.5 py-1.5 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:text-[#9B243D]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#6B4036]/20 bg-[#F8F1E8] px-4 py-2 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:text-[#9B243D] md:min-h-0 md:px-3.5 md:py-1.5"
             >
               <InstagramIcon className="h-3.5 w-3.5" /> {SUHI_BRAND.instagramHandle}
             </a>
@@ -109,57 +158,138 @@ export function Footer() {
               href={SUHI_BRAND.pinterestUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#6B4036]/20 bg-[#F8F1E8] px-3.5 py-1.5 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:text-[#9B243D]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#6B4036]/20 bg-[#F8F1E8] px-4 py-2 text-xs font-medium text-[#3B221C] transition hover:border-[#9B243D] hover:text-[#9B243D] md:min-h-0 md:px-3.5 md:py-1.5"
             >
               Pinterest ↗
             </a>
           </div>
         </div>
 
-        <div className="lg:col-span-2">
-          <p className="editorial-label mb-4 text-[#9B243D]">Shop</p>
-          <ul className="space-y-2.5 text-sm text-[#6B4036]">
-            <li><Link href="/shop" className="hover:text-[#9B243D]">Shop All</Link></li>
-            <li><Link href="/collections/new-in" className="hover:text-[#9B243D]">New In</Link></li>
-            <li><Link href="/collections/tops" className="hover:text-[#9B243D]">Tops</Link></li>
-            <li><Link href="/collections/dresses" className="hover:text-[#9B243D]">Dresses</Link></li>
-            <li><Link href="/collections/co-ords" className="hover:text-[#9B243D]">Co-ords</Link></li>
-            <li><Link href="/collections/skirts" className="hover:text-[#9B243D]">Skirts &amp; Skorts</Link></li>
-            <li><Link href="/collections/discounted" className="hover:text-[#9B243D]">Steal Deals</Link></li>
+        {/* SHOP Accordion / Column */}
+        <div className="border-t border-[#6B4036]/12 pt-2 md:border-t-0 md:pt-0 lg:col-span-2">
+          <button
+            type="button"
+            onClick={() => toggleAccordion("shop")}
+            aria-expanded={openAccordion === "shop"}
+            className="flex min-h-[48px] w-full items-center justify-between text-left md:hidden"
+          >
+            <span className="editorial-label text-[#9B243D]">Shop</span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#6B4036] transition-transform ${
+                openAccordion === "shop" ? "rotate-180 text-[#9B243D]" : ""
+              }`}
+            />
+          </button>
+          <p className="editorial-label mb-4 hidden text-[#9B243D] md:block">Shop</p>
+          <ul
+            className={`${
+              openAccordion === "shop" ? "block pb-3" : "hidden"
+            } space-y-0.5 text-sm text-[#6B4036] md:block md:space-y-2.5 md:pb-0`}
+          >
+            {SHOP_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-[44px] w-full items-center hover:text-[#9B243D] md:min-h-0 md:w-auto"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="lg:col-span-3">
-          <p className="editorial-label mb-4 text-[#9B243D]">Edits &amp; Story</p>
-          <ul className="space-y-2.5 text-sm text-[#6B4036]">
-            <li><Link href="/about" className="hover:text-[#9B243D]">About Suhi (Our Story)</Link></li>
-            <li><Link href="/collections/madam-unsanskari" className="hover:text-[#9B243D]">Madam Un-Sanskari</Link></li>
-            <li><Link href="/collections/tattva-2-1" className="hover:text-[#9B243D]">Tattva Craft Edit</Link></li>
-            <li><Link href="/collections/tropical-ties" className="hover:text-[#9B243D]">Tropical Ties (Tie-Dye)</Link></li>
-            <li><Link href="/collections/bestseller" className="hover:text-[#9B243D]">Bestsellers ♡</Link></li>
-            <li><Link href="/account" className="hover:text-[#9B243D]">Wishlist &amp; Orders</Link></li>
-            <li><Link href="/contact" className="hover:text-[#9B243D]">Contact &amp; Custom Fit</Link></li>
+        {/* EDITS & STORY Accordion / Column */}
+        <div className="border-t border-[#6B4036]/12 pt-2 md:border-t-0 md:pt-0 lg:col-span-3">
+          <button
+            type="button"
+            onClick={() => toggleAccordion("edits")}
+            aria-expanded={openAccordion === "edits"}
+            className="flex min-h-[48px] w-full items-center justify-between text-left md:hidden"
+          >
+            <span className="editorial-label text-[#9B243D]">Edits &amp; Story</span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#6B4036] transition-transform ${
+                openAccordion === "edits" ? "rotate-180 text-[#9B243D]" : ""
+              }`}
+            />
+          </button>
+          <p className="editorial-label mb-4 hidden text-[#9B243D] md:block">Edits &amp; Story</p>
+          <ul
+            className={`${
+              openAccordion === "edits" ? "block pb-3" : "hidden"
+            } space-y-0.5 text-sm text-[#6B4036] md:block md:space-y-2.5 md:pb-0`}
+          >
+            {EDITS_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-[44px] w-full items-center hover:text-[#9B243D] md:min-h-0 md:w-auto"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="lg:col-span-3">
-          <p className="editorial-label mb-4 text-[#9B243D]">Policies &amp; Jaipur Atelier</p>
-          <ul className="space-y-2.5 text-sm text-[#6B4036]">
-            <li><Link href="/policies/shipping" className="hover:text-[#9B243D]">Shipping Policy</Link></li>
-            <li><Link href="/policies/returns" className="hover:text-[#9B243D]">Return &amp; Refund Policy</Link></li>
-            <li><Link href="/policies/privacy" className="hover:text-[#9B243D]">Privacy Policy</Link></li>
-            <li><Link href="/policies/terms" className="hover:text-[#9B243D]">Terms of Service</Link></li>
+        {/* POLICIES & CONTACT Accordion / Column */}
+        <div className="border-t border-[#6B4036]/12 pt-2 md:border-t-0 md:pt-0 lg:col-span-3">
+          <button
+            type="button"
+            onClick={() => toggleAccordion("policies")}
+            aria-expanded={openAccordion === "policies"}
+            className="flex min-h-[48px] w-full items-center justify-between text-left md:hidden"
+          >
+            <span className="editorial-label text-[#9B243D]">Policies &amp; Jaipur Atelier</span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#6B4036] transition-transform ${
+                openAccordion === "policies" ? "rotate-180 text-[#9B243D]" : ""
+              }`}
+            />
+          </button>
+          <p className="editorial-label mb-4 hidden text-[#9B243D] md:block">
+            Policies &amp; Jaipur Atelier
+          </p>
+          <ul
+            className={`${
+              openAccordion === "policies" ? "block pb-3" : "hidden"
+            } space-y-0.5 text-sm text-[#6B4036] md:block md:space-y-2.5 md:pb-0`}
+          >
+            {POLICY_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-[44px] w-full items-center hover:text-[#9B243D] md:min-h-0 md:w-auto"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
-          <div className="mt-5 rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8] p-3.5 text-xs text-[#6B4036] space-y-1">
-            <p><strong className="text-[#3B221C]">Email:</strong> {SUHI_BRAND.email}</p>
-            <p><strong className="text-[#3B221C]">WhatsApp:</strong> {SUHI_BRAND.whatsappDisplay}</p>
-            <p><strong className="text-[#3B221C]">Hours:</strong> {SUHI_BRAND.workingHours}</p>
+
+          <div className="mt-4 space-y-1.5 rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8] p-4 text-xs text-[#6B4036]">
+            <p>
+              <strong className="text-[#3B221C]">Email:</strong>{" "}
+              <a href={`mailto:${SUHI_BRAND.email}`} className="underline-offset-2 hover:text-[#9B243D] hover:underline">
+                {SUHI_BRAND.email}
+              </a>
+            </p>
+            <p>
+              <strong className="text-[#3B221C]">WhatsApp:</strong>{" "}
+              <a href={SUHI_BRAND.whatsappUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:text-[#9B243D] hover:underline">
+                {SUHI_BRAND.whatsappDisplay}
+              </a>
+            </p>
+            <p>
+              <strong className="text-[#3B221C]">Hours:</strong> {SUHI_BRAND.workingHours}
+            </p>
           </div>
         </div>
       </div>
 
       {/* Bottom Legal Bar */}
-      <div className="border-t border-[#6B4036]/12 px-4 pt-5 pb-16 text-center text-xs text-[#6B4036]/80 sm:px-6 md:pb-16 lg:px-8">
+      <div className="border-t border-[#6B4036]/12 px-3.5 pt-5 pb-20 text-center text-xs text-[#6B4036]/80 sm:px-6 md:pb-16 lg:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 sm:flex-row">
           <p>© {new Date().getFullYear()} {SUHI_BRAND.legalName} — Handcrafted in Jaipur, Rajasthan.</p>
           <p className="font-script text-base text-[#9B243D]">

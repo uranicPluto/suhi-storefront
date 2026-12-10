@@ -13,10 +13,10 @@ export function AccountView({ products }: { products: SuhiProduct[] }) {
   const savedProducts = products.filter((p) => wishlist.includes(p.handle));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mb-10 border-b border-[#6B4036]/15 pb-6">
+    <div className="mx-auto max-w-7xl px-3.5 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mb-8 border-b border-[#6B4036]/15 pb-5 sm:mb-10 sm:pb-6">
         <p className="editorial-label text-[#9B243D]">YOUR SUHI SPACE</p>
-        <h1 className="mt-1 font-editorial text-4xl font-semibold text-[#3B221C] sm:text-5xl">
+        <h1 className="mt-1 font-editorial text-[2rem] leading-tight font-semibold text-[#3B221C] sm:text-5xl">
           Saved Wishlist &amp; Orders
         </h1>
       </div>
@@ -25,25 +25,25 @@ export function AccountView({ products }: { products: SuhiProduct[] }) {
       <section>
         <div className="mb-5 flex items-center gap-2">
           <Heart className="h-4 w-4 fill-[#9B243D] text-[#9B243D]" />
-          <h2 className="font-editorial text-3xl font-semibold text-[#3B221C]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#3B221C] sm:text-3xl">
             Saved Favourites ({savedProducts.length})
           </h2>
         </div>
 
         {savedProducts.length === 0 ? (
-          <div className="rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-8 text-center">
+          <div className="rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-6 text-center sm:p-8">
             <p className="text-sm text-[#6B4036]">
               Tap the ♡ on any Suhi piece to save it here while you build your dream wardrobe.
             </p>
             <Link
               href="/shop"
-              className="mt-4 inline-block rounded-full bg-[#9B243D] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8]"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#9B243D] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8]"
             >
               Explore Styles
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {savedProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -52,16 +52,16 @@ export function AccountView({ products }: { products: SuhiProduct[] }) {
       </section>
 
       {/* Order History */}
-      <section className="mt-16">
+      <section className="mt-14 sm:mt-16">
         <div className="mb-5 flex items-center gap-2">
           <Package className="h-4 w-4 text-[#9B243D]" />
-          <h2 className="font-editorial text-3xl font-semibold text-[#3B221C]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#3B221C] sm:text-3xl">
             Order History ({orders.length})
           </h2>
         </div>
 
         {orders.length === 0 ? (
-          <div className="rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-8 text-center text-sm text-[#6B4036]">
+          <div className="rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-6 text-center text-sm text-[#6B4036] sm:p-8">
             No orders placed in this session yet. Try adding a silhouette and walking through our streamlined checkout experience!
           </div>
         ) : (
@@ -69,11 +69,11 @@ export function AccountView({ products }: { products: SuhiProduct[] }) {
             {orders.map((ord) => (
               <div
                 key={ord.orderId}
-                className="rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-6 suhi-card-shadow"
+                className="rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-4 sm:p-6 suhi-card-shadow"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#6B4036]/12 pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#6B4036]/12 pb-3 sm:items-center">
                   <div>
-                    <p className="font-editorial text-2xl font-semibold text-[#3B221C]">
+                    <p className="font-editorial text-xl font-semibold text-[#3B221C] sm:text-2xl">
                       Order {ord.orderId}
                     </p>
                     <p className="text-xs text-[#6B4036]">
@@ -83,7 +83,7 @@ export function AccountView({ products }: { products: SuhiProduct[] }) {
                       · Delivering to {ord.city}, {ord.state}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <span className="rounded-full bg-[#F2C9D0] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#3B221C]">
                       Made to Order · Confirmed
                     </span>

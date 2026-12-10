@@ -85,8 +85,8 @@ export default function HomePage() {
       <MadeWithLoveSection />
 
       {/* 8. Steal Deals Highlight Band */}
-      <section className="cv-auto mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-4 rounded-3xl border border-[#6B4036]/15 bg-[#E9C96C]/35 px-6 py-7 sm:flex-row sm:items-center sm:px-10">
+      <section className="cv-auto mx-auto max-w-7xl px-3.5 pb-12 sm:px-6 sm:pb-16 lg:px-8">
+        <div className="mb-7 flex flex-col justify-between gap-4 rounded-3xl border border-[#6B4036]/15 bg-[#E9C96C]/35 px-5 py-6 sm:mb-8 sm:flex-row sm:items-center sm:px-10 sm:py-7">
           <div>
             <p className="editorial-label text-[#9B243D]">STEAL DEALS UNDER ₹999</p>
             <h2 className="mt-1 font-editorial text-3xl font-semibold text-[#3B221C] sm:text-4xl">
@@ -95,12 +95,12 @@ export default function HomePage() {
           </div>
           <Link
             href="/collections/discounted"
-            className="inline-flex items-center gap-2 self-start rounded-full bg-[#3B221C] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition-colors hover:bg-[#9B243D] sm:self-auto"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-full bg-[#3B221C] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition-colors hover:bg-[#9B243D] sm:self-auto"
           >
             Shop All Steal Deals <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {stealDeals.map((product) => (
             <ProductCard key={product.id} product={product} priority />
           ))}

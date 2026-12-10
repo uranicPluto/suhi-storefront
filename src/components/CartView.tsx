@@ -24,28 +24,28 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <div className="mb-8 flex flex-col justify-between gap-3 border-b border-[#6B4036]/15 pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-7xl px-3.5 py-8 sm:px-6 lg:px-8 lg:py-14">
+      <div className="mb-6 flex flex-col justify-between gap-2 border-b border-[#6B4036]/15 pb-5 sm:mb-8 sm:flex-row sm:items-end sm:gap-3 sm:pb-6">
         <div>
           <p className="editorial-label text-[#9B243D]">YOUR SHOPPING BAG</p>
-          <h1 className="mt-1 font-editorial text-4xl font-semibold text-[#3B221C] sm:text-5xl">
+          <h1 className="mt-1 font-editorial text-3xl font-semibold text-[#3B221C] sm:text-5xl">
             Bag Overview
           </h1>
         </div>
         <Link
           href="/shop"
-          className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B243D] hover:underline"
+          className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.18em] text-[#9B243D] hover:underline"
         >
           Continue Shopping ↗
         </Link>
       </div>
 
       {cart.length === 0 ? (
-        <div className="rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] px-6 py-16 text-center">
+        <div className="rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] px-5 py-14 text-center sm:px-6 sm:py-16">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#F2C9D0]/55 text-[#9B243D]">
             <ShoppingBag className="h-6 w-6" />
           </div>
-          <h2 className="font-editorial text-3xl font-semibold text-[#3B221C]">
+          <h2 className="font-editorial text-2xl font-semibold text-[#3B221C] sm:text-3xl">
             Your Suhi bag is currently empty.
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-[#6B4036]">
@@ -53,20 +53,20 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
           </p>
           <Link
             href="/shop"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#9B243D] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] hover:bg-[#7B1A2F]"
+            className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#9B243D] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] hover:bg-[#7B1A2F]"
           >
             Browse All Styles <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
           {/* Cart Items */}
           <div className="space-y-4 lg:col-span-8">
             <div className="rounded-2xl border border-[#6B4036]/12 bg-[#FDF9F4] p-4">
-              <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#6B4036]">
+              <div className="mb-2 flex items-start justify-between gap-2 text-xs font-medium text-[#6B4036]">
                 {freeShippingRemaining === 0 ? (
                   <span className="flex items-center gap-1.5 text-[#9B243D]">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
                     Free Standard Shipping across India unlocked!
                   </span>
                 ) : (
@@ -74,7 +74,7 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
                     Add <strong>{formatINR(freeShippingRemaining)}</strong> more to unlock free standard shipping (above ₹{SUHI_BRAND.freeShippingThreshold})
                   </span>
                 )}
-                <span>{freeShippingProgress}%</span>
+                <span className="shrink-0 font-semibold">{freeShippingProgress}%</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-[#F2C9D0]/50">
                 <div
@@ -87,55 +87,57 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
             {cart.map((item) => (
               <div
                 key={item.key}
-                className="flex flex-col gap-4 rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-4 sm:flex-row sm:items-center"
+                className="flex flex-col gap-3.5 rounded-3xl border border-[#6B4036]/12 bg-[#FDF9F4] p-3.5 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
               >
-                <Link
-                  href={`/products/${item.handle}`}
-                  className="h-32 w-24 shrink-0 overflow-hidden rounded-2xl bg-white"
-                >
-                  <img
-                    src={shopifyImg(item.image, 260)}
-                    alt={item.title}
-                    width={96}
-                    height={128}
-                    decoding="async"
-                    className="h-full w-full object-cover object-top"
-                  />
-                </Link>
-                <div className="flex-1">
+                <div className="flex flex-1 items-start gap-3.5 sm:items-center sm:gap-4">
                   <Link
                     href={`/products/${item.handle}`}
-                    className="font-editorial text-2xl font-medium text-[#3B221C] hover:text-[#9B243D]"
+                    className="h-28 w-20 shrink-0 overflow-hidden rounded-2xl bg-white sm:h-32 sm:w-24"
                   >
-                    {item.title}
+                    <img
+                      src={shopifyImg(item.image, 260)}
+                      alt={item.title}
+                      width={96}
+                      height={128}
+                      decoding="async"
+                      className="h-full w-full object-cover object-top"
+                    />
                   </Link>
-                  <p className="mt-1 text-xs text-[#6B4036]">
-                    Size: <strong>{item.size}</strong>
-                    {item.secondaryOption ? ` · ${item.secondaryOption}` : ""}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-[#9B243D]">
-                    {formatINR(item.price)}
-                  </p>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/products/${item.handle}`}
+                      className="font-editorial text-xl leading-snug font-medium text-[#3B221C] hover:text-[#9B243D] sm:text-2xl"
+                    >
+                      {item.title}
+                    </Link>
+                    <p className="mt-1 text-xs text-[#6B4036]">
+                      Size: <strong>{item.size}</strong>
+                      {item.secondaryOption ? ` · ${item.secondaryOption}` : ""}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[#9B243D]">
+                      {formatINR(item.price)}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-6 sm:justify-end">
+                <div className="flex items-center justify-between gap-4 border-t border-[#6B4036]/10 pt-3 sm:justify-end sm:gap-6 sm:border-t-0 sm:pt-0">
                   <div className="inline-flex items-center rounded-full border border-[#6B4036]/20 bg-[#F8F1E8]">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.key, item.quantity - 1)}
                       aria-label="Decrease quantity"
-                      className="px-3 py-2 text-[#6B4036] hover:text-[#9B243D]"
+                      className="flex h-11 w-10 items-center justify-center text-[#6B4036] hover:text-[#9B243D]"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="min-w-[24px] text-center text-xs font-semibold">
+                    <span className="min-w-[26px] text-center text-xs font-semibold">
                       {item.quantity}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.key, item.quantity + 1)}
                       aria-label="Increase quantity"
-                      className="px-3 py-2 text-[#6B4036] hover:text-[#9B243D]"
+                      className="flex h-11 w-10 items-center justify-center text-[#6B4036] hover:text-[#9B243D]"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -148,7 +150,7 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.key)}
-                      className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#6B4036]/75 hover:text-[#9B243D]"
+                      className="inline-flex min-h-[36px] items-center gap-1 px-1 text-[11px] text-[#6B4036]/80 hover:text-[#9B243D]"
                     >
                       <Trash2 className="h-3 w-3" /> Remove
                     </button>
@@ -188,7 +190,7 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
 
               <Link
                 href="/checkout"
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#9B243D] py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition-colors hover:bg-[#7B1A2F]"
+                className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#9B243D] py-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition-colors hover:bg-[#7B1A2F]"
               >
                 Proceed to Checkout <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -203,7 +205,7 @@ export function CartView({ bestsellers }: { bestsellers: SuhiProduct[] }) {
           <h2 className="mb-6 font-editorial text-3xl font-semibold text-[#3B221C]">
             Add a little more Suhi ♡
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {suggestions.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

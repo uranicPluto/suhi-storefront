@@ -101,7 +101,7 @@ export default function RootLayout({
         />
         <StoreProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 overflow-x-clip">{children}</main>
           <Footer />
           <CartDrawer upsellProducts={upsellProducts} />
           <SearchOverlay searchItems={searchItems} />
