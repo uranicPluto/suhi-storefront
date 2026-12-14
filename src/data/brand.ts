@@ -1,14 +1,14 @@
 export const SUHI_BRAND = {
   name: "SUHI",
   legalName: "SHOP SUHI",
-  tagline: "A LITTLE BOLD. A LOT OF SUHI.",
-  subTagline: "Contemporary Indian fashion rooted in Jaipur craftsmanship — handcrafted, made-to-order pieces made for women who make their own rules.",
+  tagline: "A little bold. A lot of Suhi.",
+  subTagline: "Contemporary Indian fashion rooted in Jaipur craftsmanship: handcrafted, made-to-order pieces for women who make their own rules.",
   location: "Jaipur, Rajasthan, India",
   email: "contact@shopsuhi.com",
   whatsappNumber: "+91 9251244670",
   whatsappDisplay: "+91 92512 44670",
   whatsappUrl: "https://wa.me/919251244670?text=Hii+Suhi%2C+I+need+your+assistance",
-  workingHours: "Mon to Sat: 10:30 AM – 5:30 PM IST",
+  workingHours: "Mon to Sat: 10:30 AM to 5:30 PM IST",
   freeShippingThreshold: 1499,
   instagramUrl: "https://www.instagram.com/shopsuhi?igsh=cnRqcWxnNGp4aTFr&utm_source=qr",
   instagramHandle: "@shopsuhi",
@@ -18,22 +18,21 @@ export const SUHI_BRAND = {
 };
 
 export const ANNOUNCEMENTS = [
-  "Free standard shipping across India on orders above ₹1,499 ♡",
-  "Handcrafted & made-to-order in Jaipur — slow fashion made properly ✳",
-  "Free custom length on prepaid orders — message us on WhatsApp (+91 92512 44670)",
-  "New Drops: Vanilla Top, Jamun Top & Desert Rose Edit — starting ₹890",
+  "Free standard shipping across India above ₹1,499, made to order in Jaipur",
+  "Free custom length on prepaid orders when requested on WhatsApp (+91 92512 44670)",
+  "New drops: Vanilla Top, Jamun Top, and Desert Rose Edit starting at ₹890",
 ];
 
 export const HERO_CAMPAIGNS = [
   {
     id: "vacation-wardrobe",
-    eyebrow: "SUMMER SOMEWHERE • JAIPUR ATELIER",
-    headline: "A LITTLE BOLD.\nA LOT OF SUHI.",
+    eyebrow: "Summer Somewhere",
+    headline: "A little bold.\nA lot of Suhi.",
     description:
-      "Contemporary Indian fashion, made with a little attitude. Hand block printed cottons, soft-boned corsets, and made-to-order silhouettes starting ₹890.",
-    ctaLabel: "SHOP THE COLLECTION",
+      "Hand block printed cottons and soft boned corsets, crafted to order in Jaipur from ₹890.",
+    ctaLabel: "Shop the collection",
     ctaHref: "/shop",
-    secondaryLabel: "OUR JAIPUR STORY",
+    secondaryLabel: "Our Jaipur story",
     secondaryHref: "/about",
     image: "https://shopsuhi.com/cdn/shop/files/web5.webp",
     accentImage: "https://shopsuhi.com/cdn/shop/files/black_current_ai2.webp",
@@ -41,13 +40,13 @@ export const HERO_CAMPAIGNS = [
   },
   {
     id: "madam-unsanskari",
-    eyebrow: "LOG KYA KAHENGE? • STATEMENT SILHOUETTES",
-    headline: "MADAM\nUN-SANSKARI.",
+    eyebrow: "Statement Silhouettes",
+    headline: "Madam\nUn-Sanskari.",
     description:
-      "Built for women who don't ask for permission. Kantha embroidery, backless tie-ups, and effortless Jaipur craft made to turn heads.",
-    ctaLabel: "EXPLORE THE EDIT",
+      "Kantha embroidery, backless tie-ups, and Jaipur craft made to turn heads from brunch to midnight.",
+    ctaLabel: "Explore the edit",
     ctaHref: "/collections/madam-unsanskari",
-    secondaryLabel: "SHOP BESTSELLERS",
+    secondaryLabel: "Shop bestsellers",
     secondaryHref: "/collections/bestseller",
     image: "https://shopsuhi.com/cdn/shop/files/2_0e28420d-5800-4596-b2ed-d69b353b8313.webp",
     accentImage: "https://shopsuhi.com/cdn/shop/files/black-moonflower-dress-9912115.webp",
@@ -55,13 +54,13 @@ export const HERO_CAMPAIGNS = [
   },
   {
     id: "tattva-craft",
-    eyebrow: "TATTVA • EARTHY BLOCK PRINTS",
-    headline: "MADE FOR THE\nDESI BADDIE.",
+    eyebrow: "Earthy Block Prints",
+    headline: "Made for the\nDesi Baddie.",
     description:
-      "Rooted in Bagru hand block prints and double-lined breathable cotton. Traditional motifs reimagined into crisp corsets and halter tops.",
-    ctaLabel: "DISCOVER TATTVA",
+      "Bagru hand block prints on double-lined breathable cotton, shaped into structured corsets and halters.",
+    ctaLabel: "Discover Tattva",
     ctaHref: "/collections/tattva-2-1",
-    secondaryLabel: "SHOP STEAL DEALS",
+    secondaryLabel: "Shop steal deals",
     secondaryHref: "/collections/discounted",
     image: "https://shopsuhi.com/cdn/shop/files/tattva_ban.webp",
     accentImage: "https://shopsuhi.com/cdn/shop/files/BROWNROHISIDE-SLITBACKLESSTOP2_41675a46-6b42-43d2-81f6-8844b1c99ce1.webp",
@@ -72,35 +71,35 @@ export const HERO_CAMPAIGNS = [
 export const CATEGORY_EDITS = [
   {
     title: "Tops",
-    subtitle: "Backless halters, soft corsets & kurta crops",
-    countLabel: "28 Styles • From ₹890",
+    subtitle: "Backless halters, soft corsets, and kurta crops",
+    countLabel: "28 styles, from ₹890",
     href: "/collections/tops",
     image: "https://shopsuhi.com/cdn/shop/files/pearl_corset_7.webp",
-    badge: "The Tops Edit",
+    badge: "Tops edit",
   },
   {
     title: "Dresses",
-    subtitle: "Kantha minis, Bagru prints & flared twirls",
-    countLabel: "5 Styles • From ₹1,990",
+    subtitle: "Kantha minis, Bagru prints, and flared silhouettes",
+    countLabel: "5 styles, from ₹1,990",
     href: "/collections/dresses",
     image: "https://shopsuhi.com/cdn/shop/files/black_current_ai2.webp",
-    badge: "Most Loved",
+    badge: "Most loved",
   },
   {
     title: "Co-ords",
     subtitle: "Matching elephant-motif block printed sets",
-    countLabel: "Matching Sets • ₹2,990",
+    countLabel: "Matching sets at ₹2,990",
     href: "/collections/co-ords",
     image: "https://shopsuhi.com/cdn/shop/files/suhi-desert-rose-coord-set-front_a1d23f65-dda3-4755-a5d6-01546e457ca8.webp",
-    badge: "Statement Sets",
+    badge: "Statement sets",
   },
   {
     title: "Skirts & Skorts",
     subtitle: "Tie-up front panels with hidden shorts comfort",
-    countLabel: "Block Printed • ₹1,590",
+    countLabel: "Block printed at ₹1,590",
     href: "/collections/skirts",
     image: "https://shopsuhi.com/cdn/shop/files/suhi-desert-rose-coord-set-skort.webp",
-    badge: "Travel Ready",
+    badge: "Travel ready",
   },
 ];
 
@@ -108,26 +107,23 @@ export const ATTITUDE_EDITS = [
   {
     title: "Madam Un-Sanskari",
     tagline: "Log kya kahenge? Let them stare.",
-    description: "Padded dresses, pearl shifli corsets & bold silhouettes crafted for unapologetic main-character energy.",
+    description: "Padded dresses, pearl shifli corsets, and bold silhouettes for unapologetic main-character energy.",
     href: "/collections/madam-unsanskari",
     image: "https://shopsuhi.com/cdn/shop/files/midnight_corset_1.webp",
-    accent: "#9B243D",
   },
   {
     title: "Tattva",
     tagline: "Earthy Indian craft, refined.",
-    description: "Screen-printed kurta halters, soft-boned Aru corsets, and double-lined cotton tops built for every mood.",
+    description: "Screen-printed kurta halters, soft-boned Aru corsets, and double-lined cotton tops.",
     href: "/collections/tattva-2-1",
     image: "https://shopsuhi.com/cdn/shop/files/7_70117f1f-8bc3-44ea-b71d-90dab7da901b.webp",
-    accent: "#6B4036",
   },
   {
     title: "Tropical Ties",
-    tagline: "Manual tie-dye. Zero repeats.",
-    description: "Every piece is hand-dyed by local artisans on butter-soft rayon — vibrant, one-of-a-kind vacation energy.",
+    tagline: "Manual tie-dye, zero repeats.",
+    description: "Hand-dyed by local artisans on butter-soft rayon so no two pieces are identical.",
     href: "/collections/tropical-ties",
     image: "https://shopsuhi.com/cdn/shop/files/nia-pink-y2k-top-8352112.jpg",
-    accent: "#E9C96C",
   },
 ];
 
@@ -166,7 +162,7 @@ export const SUHI_SQUAD_LOOKS: SquadLook[] = [
   {
     id: "squad-3",
     customerName: "Bhagyashree",
-    caption: "Kantha embroidered cotton with built-in soft padding — zero fuss date night.",
+    caption: "Kantha embroidered cotton with built-in soft padding, ideal for date night.",
     location: "Date Night Edit",
     productHandle: "black-current-dress",
     productTitle: "Black Current Dress (Padded)",
@@ -228,18 +224,18 @@ export const SUHI_SQUAD_LOOKS: SquadLook[] = [
 export const ABOUT_STORY = {
   heroImage1: "https://shopsuhi.com/cdn/shop/files/11.webp",
   heroImage2: "https://shopsuhi.com/cdn/shop/files/10.webp",
-  headline: "Rooted in Jaipur. Made for women who don't ask for permission.",
+  headline: "Rooted in Jaipur. Made for women who make their own rules.",
   leadQuote:
-    "We're not ethnic wear. We're not fusion. We're not fast fashion with Indian motifs slapped on top. We're what happens when craft is taken seriously instead of treated like decoration.",
-  founderOriginTitle: "Named after two women — Sudha & Priyanshi.",
+    "We are not ethnic wear. We are not fusion. We are not fast fashion with Indian motifs placed on top. We are what happens when craft is taken seriously instead of treated like decoration.",
+  founderOriginTitle: "Named after two women: Sudha and Priyanshi.",
   founderOriginParagraphs: [
-    "Suhi is named after two women: Sudha, Priyanshi's mother, and Priyanshi herself. Textiles were never new to her — she grew up around fabric. Her mother designs, and her father has been in the textile business as long as she can remember.",
-    "She'd sit in her mother's boutique after school, watching the tailors turn a sketch into an actual garment, and somewhere in there she started wanting to do that herself. As a teenager she picked up sewing as a hobby and started making her own clothes — which later turned into Suhi.",
+    "Suhi is named after two women: Sudha, Priyanshi's mother, and Priyanshi herself. Textiles were never new to her, because she grew up around fabric. Her mother designs, and her father has worked in textiles as long as she can remember.",
+    "She spent afternoons in her mother's boutique watching tailors turn sketches into finished garments, began sewing as a teenager, and built her own small-batch label from that studio.",
   ],
   philosophyTitle: "We work slow, on purpose.",
   philosophyParagraphs: [
-    "Every piece is made on order, by hand, by tailors we know and trust — not rushed through a factory line to hit a deadline. Quality matters more to us than speed.",
-    "If it takes longer, it's because it's actually being made properly, not because we're pretending it is.",
+    "Every piece is made to order by hand by tailors we know and trust, rather than rushed through a factory line.",
+    "If it takes longer, it is because the garment is being stitched properly for you.",
   ],
   crafts: [
     {
@@ -284,14 +280,14 @@ export const POLICIES = {
         heading: "Standard & Free Shipping",
         body: [
           "We offer free standard shipping on orders above ₹1,499 across India.",
-          "Because every Suhi garment is handcrafted and made-to-order in small batches in Jaipur, orders are typically delivered within 7–12 business days from the date of purchase.",
+          "Because every Suhi garment is handcrafted and made to order in small batches in Jaipur, orders are typically delivered within 7 to 12 business days from purchase.",
         ],
       },
       {
         heading: "Express Shipping",
         body: [
-          "Need it sooner? We've got you! For express shipping, please WhatsApp us at +91 9251244670 with your order details or select Express Shipping at checkout.",
-          "Express shipping takes 1–3 business days to deliver after dispatch (dispatch timeline is 24–48 hours).",
+          "Need it sooner? Message us on WhatsApp at +91 9251244670 with your order details or select Express Shipping at checkout.",
+          "Express shipping takes 1 to 3 business days after dispatch (dispatch takes 24 to 48 hours).",
         ],
       },
       {
@@ -328,7 +324,7 @@ export const POLICIES = {
         ],
       },
       {
-        heading: "Store Credit Only — No Cash Refunds",
+        heading: "Store Credit Only (No Cash Refunds)",
         body: [
           "Approved returns are issued as store credit (not cash or refund to original payment method), emailed once the item passes quality check.",
           "Store credit is valid for 2 months from date of issue, usable across any product on shopsuhi.com, and is non-transferable. If your original order had free shipping, ₹100 is deducted from store credit as a shipping charge.",
@@ -349,20 +345,20 @@ export const POLICIES = {
       {
         heading: "Personal Information We Collect",
         body: [
-          "When you visit, browse, or place an order with Shopsuhi, we collect information you provide directly — including your name, billing and shipping address, payment confirmation details, email address, and phone number.",
-          "We also collect limited technical information such as browser type and session activity strictly to keep your shopping bag working smoothly and improve store performance.",
+          "When you visit, browse, or place an order with Shopsuhi, we collect information you provide directly, including your name, billing and shipping address, payment confirmation details, email address, and phone number.",
+          "We also collect limited technical information such as browser type and session activity to keep your shopping bag working cleanly.",
         ],
       },
       {
         heading: "How We Use Your Information",
         body: [
-          "Your details are used solely to fulfill made-to-order garments, coordinate custom-length sizing requests over WhatsApp or email, process deliveries, handle exchanges or store credit, and send drop updates if you opt into our newsletter.",
+          "Your details are used solely to fulfill made-to-order garments, coordinate custom-length sizing requests over WhatsApp or email, process deliveries, handle exchanges or store credit, and send drop updates if you opt in.",
         ],
       },
       {
         heading: "Data Protection & Contact",
         body: [
-          "We never sell your personal information to third parties. For privacy inquiries or data deletion requests, reach out to contact@shopsuhi.com during working hours (Mon–Sat, 10:30 AM – 5:30 PM IST).",
+          "We never sell your personal information to third parties. For privacy inquiries or data deletion requests, reach out to contact@shopsuhi.com during studio hours (Mon to Sat, 10:30 AM to 5:30 PM IST).",
         ],
       },
     ],

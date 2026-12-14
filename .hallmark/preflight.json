@@ -1,0 +1,22 @@
+{
+  "scanned": "2026-12-14",
+  "findings": {
+    "fonts": "Cormorant Garamond + DM Sans + Caveat (next/font/local, src/app/layout.tsx L13-44)",
+    "palette": "SUHI Jaipur cream #F8F1E8, blush #F2C9D0, cherry #9B243D, chocolate #6B4036, ink #3B221C, butter #E9C96C (src/app/globals.css L3-17)",
+    "motion": "framer-motion 15.0.2 with LazyMotion domAnimation strict (package.json L12, src/context/StoreContext.tsx)",
+    "spacing": "Tailwind v4 inline utilities + fluid padding (src/app/globals.css L1)",
+    "framework": "Next.js 16.5.1 App Router + React 19.3.1 (package.json L14)"
+  },
+  "preserve": [
+    "SUHI brand palette converted to OKLCH tokens",
+    "Cormorant Garamond display, DM Sans body, and Caveat script outlier",
+    "Real SUHI catalog data, pricing, reviews, Jaipur story, and shopping cart/checkout wiring",
+    "All existing App Router routes and URLs"
+  ],
+  "introduce": [
+    "Split Studio / Editorial Buy architecture with fold-disciplined Stage hero",
+    "Tokenized @theme static OKLCH stylesheet (tokens.css + base.css) and locked design.md",
+    "Sentence-case typography removing tracked-caps noise, inert eyebrows, dash punctuation, hover image scaling, glow orbs, and card-in-card nesting",
+    "Accessible focus-visible outlines, reduced-motion support, and transparent concierge waitlist notice"
+  ]
+}
