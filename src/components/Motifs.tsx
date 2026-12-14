@@ -24,7 +24,7 @@ export function StarBurst({
 
 export function RibbonBow({
   className = "w-7 h-5",
-  color = "var(--color-accent)",
+  color = "#9B243D",
 }: {
   className?: string;
   color?: string;
@@ -63,8 +63,8 @@ export function RibbonBow({
 
 export function PetalFlower({
   className = "w-5 h-5",
-  color = "var(--color-blush)",
-  centerColor = "var(--color-butter)",
+  color = "#F2C9D0",
+  centerColor = "#E9C96C",
 }: {
   className?: string;
   color?: string;
@@ -90,9 +90,9 @@ export function PetalFlower({
 export function StitchDivider({ className = "w-full" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-3 ${className}`} aria-hidden="true">
-      <div className="h-px flex-1 border-t border-rule" />
-      <StarBurst className="h-3.5 w-3.5 text-accent" />
-      <div className="h-px flex-1 border-t border-rule" />
+      <div className="h-px flex-1 border-t border-dashed border-[#6B4036]/25" />
+      <StarBurst className="w-3.5 h-3.5 text-[#9B243D]" />
+      <div className="h-px flex-1 border-t border-dashed border-[#6B4036]/25" />
     </div>
   );
 }

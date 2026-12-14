@@ -52,7 +52,7 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setIsCartOpen(false)}
-            className="fixed inset-0 z-[var(--z-modal)] bg-ink/40"
+            className="fixed inset-0 z-50 bg-[#3B221C]/40 backdrop-blur-xs"
           />
 
           <m.aside
@@ -63,16 +63,17 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-y-0 right-0 z-[var(--z-modal)] flex w-full max-w-md flex-col border-l border-rule bg-paper text-ink suhi-floating will-change-transform"
+            transition={{ type: "spring", stiffness: 360, damping: 36 }}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#6B4036]/15 bg-[#F8F1E8] text-[#3B221C] shadow-2xl will-change-transform"
           >
-            <div className="flex items-center justify-between border-b border-rule px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 sm:px-6 sm:py-4">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-[#6B4036]/15 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-4 w-4 text-accent" aria-hidden="true" />
-                <h2 className="font-display text-2xl font-semibold text-ink">
+                <ShoppingBag className="h-4 w-4 text-[#9B243D]" />
+                <h2 className="font-editorial text-2xl font-medium">
                   Your Suhi Bag
                 </h2>
-                <span className="rounded-full bg-blush px-2.5 py-0.5 text-xs font-semibold text-ink num">
+                <span className="rounded-full bg-[#F2C9D0] px-2.5 py-0.5 text-xs font-semibold text-[#3B221C]">
                   {cartCount}
                 </span>
               </div>
@@ -80,52 +81,54 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                 type="button"
                 onClick={() => setIsCartOpen(false)}
                 aria-label="Close bag"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-edge bg-paper-2 text-ink transition-colors hover:border-accent hover:text-accent"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#6B4036]/15 bg-[#FDF9F4] text-[#6B4036] transition hover:bg-white hover:text-[#9B243D]"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="border-b border-rule bg-paper-2 px-5 py-3.5 sm:px-6">
-              <div className="mb-2 flex items-center justify-between text-xs font-medium text-ink-2">
+            {/* Free Shipping Meter */}
+            <div className="border-b border-[#6B4036]/12 bg-[#FDF9F4] px-5 py-3.5 sm:px-6">
+              <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#6B4036]">
                 {freeShippingRemaining === 0 ? (
-                  <span className="flex items-center gap-1.5 text-accent">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    Free standard shipping across India applies to your bag
+                  <span className="flex items-center gap-1.5 text-[#9B243D]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Unlocked! Free standard shipping across India ♡
                   </span>
                 ) : (
                   <span>
-                    Add <strong className="text-accent num">{formatINR(freeShippingRemaining)}</strong> more for free shipping above ₹{SUHI_BRAND.freeShippingThreshold.toLocaleString("en-IN")}
+                    Add <strong className="text-[#9B243D]">{formatINR(freeShippingRemaining)}</strong> more for free shipping above ₹{SUHI_BRAND.freeShippingThreshold.toLocaleString("en-IN")}
                   </span>
                 )}
-                <span className="num">{freeShippingProgress}%</span>
+                <span>{freeShippingProgress}%</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-blush/55">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F2C9D0]/50">
                 <div
-                  className="h-full w-full origin-left rounded-full bg-accent transition-transform duration-300"
-                  style={{ transform: `scaleX(${freeShippingProgress / 100})` }}
+                  className="h-full rounded-full bg-[#9B243D] transition-all duration-300"
+                  style={{ width: `${freeShippingProgress}%` }}
                 />
               </div>
             </div>
 
+            {/* Body */}
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
               {cart.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-8 text-center">
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blush text-accent">
-                    <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#F2C9D0]/55 text-[#9B243D]">
+                    <ShoppingBag className="h-6 w-6" />
                   </div>
-                  <p className="font-display text-2xl font-semibold text-ink">
+                  <p className="font-editorial text-2xl font-medium">
                     Your bag is waiting for a little attitude.
                   </p>
-                  <p className="mt-1.5 max-w-xs text-sm text-ink-2">
-                    Every piece is handcrafted and made to order in Jaipur. Start with our popular silhouettes.
+                  <p className="mt-1.5 max-w-xs text-sm text-[#6B4036]/80">
+                    Every piece is handcrafted and made-to-order in Jaipur. Start with our most-loved silhouettes.
                   </p>
                   <Link
                     href="/shop"
                     onClick={() => setIsCartOpen(false)}
-                    className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-deep"
+                    className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#9B243D] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] transition hover:bg-[#7B1A2F]"
                   >
-                    Shop all styles
+                    Shop All Styles ↗
                   </Link>
                 </div>
               ) : (
@@ -133,12 +136,12 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                   {cart.map((item) => (
                     <div
                       key={item.key}
-                      className="flex gap-3.5 rounded-[var(--radius-card)] border border-rule bg-paper-2 p-3 sm:gap-4"
+                      className="flex gap-3.5 rounded-2xl border border-[#6B4036]/12 bg-[#FDF9F4] p-3 sm:gap-4"
                     >
                       <Link
                         href={`/products/${item.handle}`}
                         onClick={() => setIsCartOpen(false)}
-                        className="h-24 w-20 shrink-0 overflow-hidden rounded-[var(--radius-card)] bg-paper"
+                        className="h-24 w-20 shrink-0 overflow-hidden rounded-xl bg-white"
                       >
                         <img
                           src={shopifyImg(item.image, 240)}
@@ -155,49 +158,49 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                             <Link
                               href={`/products/${item.handle}`}
                               onClick={() => setIsCartOpen(false)}
-                              className="block truncate font-display text-lg leading-tight font-semibold text-ink hover:text-accent"
+                              className="block truncate font-editorial text-lg leading-tight font-medium hover:text-[#9B243D]"
                             >
                               {item.title}
                             </Link>
-                            <p className="mt-0.5 text-xs text-ink-2">
-                              Size {item.size}
-                              {item.secondaryOption ? `, ${item.secondaryOption}` : ""}
+                            <p className="mt-0.5 text-xs text-[#6B4036]/80">
+                              Size: {item.size}
+                              {item.secondaryOption ? ` · ${item.secondaryOption}` : ""}
                             </p>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeFromCart(item.key)}
                             aria-label={`Remove ${item.title}`}
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:text-accent"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6B4036]/65 transition hover:text-[#9B243D]"
                           >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
 
                         <div className="mt-2 flex items-center justify-between">
-                          <div className="inline-flex items-center rounded-full border border-edge bg-paper">
+                          <div className="inline-flex items-center rounded-full border border-[#6B4036]/20 bg-[#F8F1E8]">
                             <button
                               type="button"
                               onClick={() => updateQuantity(item.key, item.quantity - 1)}
                               aria-label="Decrease quantity"
-                              className="flex h-9 w-9 items-center justify-center text-ink-2 hover:text-accent"
+                              className="flex h-9 w-9 items-center justify-center text-[#6B4036] hover:text-[#9B243D]"
                             >
-                              <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="min-w-[22px] text-center text-xs font-semibold num">
+                            <span className="min-w-[22px] text-center text-xs font-semibold">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => updateQuantity(item.key, item.quantity + 1)}
                               aria-label="Increase quantity"
-                              className="flex h-9 w-9 items-center justify-center text-ink-2 hover:text-accent"
+                              className="flex h-9 w-9 items-center justify-center text-[#6B4036] hover:text-[#9B243D]"
                             >
-                              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                              <Plus className="h-3.5 w-3.5" />
                             </button>
                           </div>
 
-                          <span className="text-sm font-semibold text-ink num">
+                          <span className="text-sm font-semibold text-[#3B221C]">
                             {formatINR(item.price * item.quantity)}
                           </span>
                         </div>
@@ -207,10 +210,11 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                 </div>
               )}
 
+              {/* Quick Pairings */}
               {filteredUpsells.length > 0 && (
-                <div className="mt-7 border-t border-rule pt-5">
-                  <p className="mb-3 text-sm font-medium text-ink">
-                    Pair it with
+                <div className="mt-7 border-t border-[#6B4036]/12 pt-5">
+                  <p className="editorial-label mb-3 text-[#6B4036]">
+                    Pair It With ♡
                   </p>
                   <div className="space-y-2.5">
                     {filteredUpsells.map((up) => {
@@ -218,7 +222,7 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                       return (
                         <div
                           key={up.id}
-                          className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-rule bg-paper-2 p-2.5"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[#6B4036]/12 bg-[#FDF9F4] p-2.5"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <img
@@ -227,17 +231,17 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                               width={40}
                               height={48}
                               decoding="async"
-                              className="h-12 w-10 shrink-0 rounded-[var(--radius-card)] object-cover object-top"
+                              className="h-12 w-10 shrink-0 rounded-lg object-cover object-top"
                             />
                             <div className="min-w-0">
                               <Link
                                 href={`/products/${up.handle}`}
                                 onClick={() => setIsCartOpen(false)}
-                                className="block truncate text-xs font-medium text-ink hover:text-accent"
+                                className="block truncate text-xs font-medium text-[#3B221C] hover:text-[#9B243D]"
                               >
                                 {up.title}
                               </Link>
-                              <p className="text-xs font-semibold text-ink-2 num">
+                              <p className="text-xs font-semibold text-[#6B4036]">
                                 {formatINR(up.price)}
                               </p>
                             </div>
@@ -246,9 +250,9 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
                             <button
                               type="button"
                               onClick={() => addToCart(up, defaultVar, 1, false)}
-                              className="min-h-[38px] shrink-0 rounded-full border border-edge bg-paper px-3.5 py-1.5 text-xs font-medium text-accent transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
+                              className="min-h-[38px] shrink-0 rounded-full border border-[#9B243D]/40 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9B243D] transition hover:bg-[#9B243D] hover:text-white"
                             >
-                              Add
+                              + Add
                             </button>
                           )}
                         </div>
@@ -259,31 +263,32 @@ export function CartDrawer({ upsellProducts }: { upsellProducts: SuhiProduct[] }
               )}
             </div>
 
+            {/* Footer */}
             {cart.length > 0 && (
-              <div className="border-t border-rule bg-paper-2 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
+              <div className="border-t border-[#6B4036]/15 bg-[#FDF9F4] px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6">
                 <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="text-ink-2">Subtotal</span>
-                  <span className="text-base font-bold text-ink num">
+                  <span className="text-[#6B4036]">Subtotal</span>
+                  <span className="text-base font-bold text-[#3B221C]">
                     {formatINR(subtotal)}
                   </span>
                 </div>
-                <p className="mb-4 text-xs text-muted">
-                  Handcrafted in Jaipur with 7 to 12 business days delivery. Custom length offered on prepaid orders.
+                <p className="mb-4 text-[11px] text-[#6B4036]/75">
+                  Handcrafted in Jaipur · 7–12 business days standard delivery · Custom length available on prepaid orders
                 </p>
                 <div className="flex flex-col gap-2">
                   <Link
                     href="/checkout"
                     onClick={() => setIsCartOpen(false)}
-                    className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-accent py-3 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-deep"
+                    className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#9B243D] py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#F8F1E8] transition hover:bg-[#7B1A2F]"
                   >
-                    Proceed to checkout
+                    Proceed to Checkout ↗
                   </Link>
                   <Link
                     href="/cart"
                     onClick={() => setIsCartOpen(false)}
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-edge bg-paper py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                    className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#6B4036]/25 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] transition hover:bg-[#F2C9D0]/35"
                   >
-                    View full bag
+                    View Full Bag
                   </Link>
                 </div>
               </div>

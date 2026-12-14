@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   CheckCircle2,
   CreditCard,
   Lock,
@@ -16,7 +15,7 @@ import { useStore } from "@/context/StoreContext";
 import { formatINR, shopifyImg } from "@/lib/format";
 import { SUHI_BRAND } from "@/data/brand";
 import type { DemoOrder } from "@/types/store";
-import { RibbonBow } from "@/components/Motifs";
+import { RibbonBow, StarBurst } from "@/components/Motifs";
 
 const INDIAN_STATES = [
   "Rajasthan",
@@ -98,31 +97,34 @@ export default function CheckoutPage() {
     );
     return (
       <div className="mx-auto max-w-3xl px-3.5 py-8 sm:px-6 sm:py-12 lg:py-16">
-        <div className="rounded-[var(--radius-sheet)] border border-rule bg-paper-2 p-5 text-center sm:p-12">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blush text-accent">
-            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+        <div className="rounded-[1.75rem] border border-[#6B4036]/15 bg-[#FDF9F4] p-5 text-center sm:rounded-[2.25rem] sm:p-12 suhi-shadow">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F2C9D0]/65 text-[#9B243D]">
+            <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h1 className="font-display text-3xl leading-tight font-semibold text-ink sm:text-[length:var(--text-display-s)]">
-            Order logged for {placedOrder.customerName}
+          <p className="editorial-label text-[#9B243D]">
+            ORDER CONFIRMED · THANK YOU ♡
+          </p>
+          <h1 className="mt-2 font-editorial text-3xl leading-tight font-semibold text-[#3B221C] sm:text-5xl">
+            We&rsquo;re stitching something special for you, {placedOrder.customerName}!
           </h1>
-          <p className="mt-3 text-sm text-ink-2">
-            Reference <strong className="text-ink">#{placedOrder.orderId}</strong> has been saved to this browser session as a preview order (no online payment was processed). Estimated studio delivery:{" "}
-            <strong className="text-ink">
+          <p className="mt-3 text-sm text-[#6B4036]">
+            Order <strong className="text-[#3B221C]">#{placedOrder.orderId}</strong> has been logged. Our Jaipur tailors craft each piece made-to-order — expected delivery:{" "}
+            <strong>
               {placedOrder.shippingMethod === "express"
-                ? "1 to 3 business days after 24 to 48 hour dispatch"
-                : "7 to 12 business days"}
+                ? "1–3 business days post-dispatch (24–48h dispatch)"
+                : "7–12 business days"}
             </strong>
             .
           </p>
 
-          <div className="mt-7 rounded-[var(--radius-card)] border border-rule bg-paper p-5 text-left">
-            <div className="flex flex-wrap justify-between gap-2 border-b border-rule pb-3 text-xs text-ink-2">
+          <div className="mt-7 rounded-2xl border border-[#6B4036]/12 bg-[#F8F1E8] p-5 text-left">
+            <div className="flex flex-wrap justify-between gap-2 border-b border-[#6B4036]/12 pb-3 text-xs text-[#6B4036]">
               <span>
-                <strong className="text-ink">Deliver to:</strong>{" "}
-                {placedOrder.address}, {placedOrder.city}, {placedOrder.state} {placedOrder.pincode}
+                <strong className="text-[#3B221C]">Deliver to:</strong>{" "}
+                {placedOrder.address}, {placedOrder.city}, {placedOrder.state} — {placedOrder.pincode}
               </span>
               <span>
-                <strong className="text-ink">Payment:</strong>{" "}
+                <strong className="text-[#3B221C]">Payment:</strong>{" "}
                 {placedOrder.paymentMethod.toUpperCase()}
               </span>
             </div>
@@ -134,44 +136,44 @@ export default function CheckoutPage() {
                     <img
                       src={shopifyImg(item.image, 180)}
                       alt={item.title}
-                      className="h-12 w-9 rounded-[var(--radius-card)] object-cover object-top"
+                      className="h-12 w-9 rounded-lg object-cover object-top"
                     />
                     <div>
-                      <p className="font-medium text-ink">{item.title}</p>
-                      <p className="text-xs text-ink-2 num">
-                        Size {item.size} x {item.quantity}
+                      <p className="font-medium text-[#3B221C]">{item.title}</p>
+                      <p className="text-xs text-[#6B4036]">
+                        Size {item.size} × {item.quantity}
                       </p>
                     </div>
                   </div>
-                  <span className="font-semibold text-ink num">
+                  <span className="font-semibold">
                     {formatINR(item.price * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 space-y-1.5 border-t border-rule pt-3 text-sm">
-              <div className="flex justify-between text-ink-2">
+            <div className="mt-4 space-y-1.5 border-t border-[#6B4036]/12 pt-3 text-sm">
+              <div className="flex justify-between text-[#6B4036]">
                 <span>Subtotal</span>
-                <span className="num">{formatINR(placedOrder.subtotal)}</span>
+                <span>{formatINR(placedOrder.subtotal)}</span>
               </div>
               {placedOrder.discount > 0 && (
-                <div className="flex justify-between text-accent">
+                <div className="flex justify-between text-[#9B243D]">
                   <span>Discount (SUHI10)</span>
-                  <span className="num">-{formatINR(placedOrder.discount)}</span>
+                  <span>−{formatINR(placedOrder.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-ink-2">
+              <div className="flex justify-between text-[#6B4036]">
                 <span>Shipping</span>
-                <span className="num">
+                <span>
                   {placedOrder.shippingFee === 0
-                    ? "Free"
+                    ? "FREE"
                     : formatINR(placedOrder.shippingFee)}
                 </span>
               </div>
-              <div className="flex justify-between pt-1 text-base font-bold text-ink">
+              <div className="flex justify-between pt-1 text-base font-bold text-[#3B221C]">
                 <span>Total</span>
-                <span className="num">{formatINR(placedOrder.total)}</span>
+                <span>{formatINR(placedOrder.total)}</span>
               </div>
             </div>
           </div>
@@ -181,16 +183,16 @@ export default function CheckoutPage() {
               href={`https://wa.me/919251244670?text=${waPrefill}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-medium text-accent-ink hover:bg-accent-deep"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#9B243D] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8] hover:bg-[#7B1A2F]"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Share order ID for custom length</span>
+              <MessageCircle className="h-4 w-4" />
+              Share Order ID for Custom Length
             </a>
             <Link
               href="/shop"
-              className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-edge px-6 py-3 text-sm font-medium text-ink hover:border-accent"
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#6B4036]/25 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#3B221C] hover:bg-[#F2C9D0]/35"
             >
-              Continue shopping
+              Continue Shopping
             </Link>
           </div>
         </div>
@@ -202,145 +204,139 @@ export default function CheckoutPage() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center">
         <RibbonBow className="mx-auto mb-3 h-7 w-10" />
-        <h1 className="font-display text-4xl font-semibold text-ink">
+        <h1 className="font-editorial text-4xl font-semibold text-[#3B221C]">
           Your bag is empty
         </h1>
-        <p className="mt-2 text-sm text-ink-2">
+        <p className="mt-2 text-sm text-[#6B4036]">
           Add a Suhi silhouette to your bag before checking out.
         </p>
         <Link
           href="/shop"
-          className="mt-6 inline-flex min-h-[46px] items-center rounded-full bg-accent px-7 py-3 text-sm font-medium text-accent-ink hover:bg-accent-deep"
+          className="mt-6 inline-block rounded-full bg-[#9B243D] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F8F1E8]"
         >
-          Shop all styles
+          Shop All Styles
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[var(--container)] px-3.5 py-8 sm:px-6 lg:px-16 lg:py-14">
-      <div className="mb-6 flex flex-col items-start justify-between gap-2 border-b border-rule pb-4 sm:mb-8 sm:flex-row sm:items-end sm:pb-5">
+    <div className="mx-auto max-w-7xl px-3.5 py-8 sm:px-6 lg:px-8 lg:py-14">
+      <div className="mb-6 flex flex-col items-start justify-between gap-2 border-b border-[#6B4036]/15 pb-4 sm:mb-8 sm:flex-row sm:items-end sm:pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 text-accent">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="text-xs font-medium">Order checkout preview</span>
+          <div className="inline-flex items-center gap-2 text-[#9B243D]">
+            <Lock className="h-3.5 w-3.5" />
+            <span className="editorial-label">STREAMLINED CHECKOUT</span>
           </div>
-          <h1 className="mt-1 font-display text-3xl font-semibold text-ink sm:text-[length:var(--text-display-s)]">
-            Complete your order
+          <h1 className="mt-1 font-editorial text-3xl font-semibold text-[#3B221C] sm:text-4xl">
+            Complete Your Order
           </h1>
         </div>
         <Link
           href="/cart"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-ink-2 underline underline-offset-4 hover:text-accent"
+          className="inline-flex min-h-[44px] items-center text-xs font-semibold uppercase tracking-[0.16em] text-[#6B4036] hover:text-[#9B243D]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to bag</span>
+          ← Back to Bag
         </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
         <form onSubmit={handlePlaceOrder} className="space-y-5 sm:space-y-6 lg:col-span-7">
-          <div className="space-y-4 rounded-[var(--radius-sheet)] border border-rule bg-paper-2 p-4 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              1. Contact &amp; delivery address
+          {/* Contact & Address */}
+          <div className="space-y-4 rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-4 sm:p-8">
+            <h2 className="font-editorial text-2xl font-semibold text-[#3B221C]">
+              1. Contact &amp; Delivery Address
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="checkout-name" className="mb-1.5 block text-xs font-medium text-ink-2">
-                  Full name
+                <label htmlFor="checkout-name" className="editorial-label mb-1.5 block text-[#6B4036]">
+                  Full Name
                 </label>
                 <input
                   id="checkout-name"
-                  name="name"
                   type="text"
                   autoComplete="name"
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Ananya Verma"
-                  className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="checkout-phone" className="mb-1.5 block text-xs font-medium text-ink-2">
-                  Phone (WhatsApp preferred)
+                <label htmlFor="checkout-phone" className="editorial-label mb-1.5 block text-[#6B4036]">
+                  Phone (WhatsApp Preferred)
                 </label>
                 <input
                   id="checkout-phone"
-                  name="phone"
                   type="tel"
                   autoComplete="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98765 43210"
-                  className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="checkout-email" className="mb-1.5 block text-xs font-medium text-ink-2">
-                Email address
+              <label htmlFor="checkout-email" className="editorial-label mb-1.5 block text-[#6B4036]">
+                Email Address
               </label>
               <input
                 id="checkout-email"
-                name="email"
                 type="email"
                 autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ananya@example.com"
-                className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="checkout-address" className="mb-1.5 block text-xs font-medium text-ink-2">
-                Street address, house or flat number
+              <label htmlFor="checkout-address" className="editorial-label mb-1.5 block text-[#6B4036]">
+                Street Address, House / Flat No.
               </label>
               <input
                 id="checkout-address"
-                name="address"
                 type="text"
                 autoComplete="street-address"
                 required
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="42 Gulmohar Park, Civil Lines"
-                className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="checkout-city" className="mb-1.5 block text-xs font-medium text-ink-2">
+                <label htmlFor="checkout-city" className="editorial-label mb-1.5 block text-[#6B4036]">
                   City
                 </label>
                 <input
                   id="checkout-city"
-                  name="city"
                   type="text"
                   autoComplete="address-level2"
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Mumbai"
-                  className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="checkout-state" className="mb-1.5 block text-xs font-medium text-ink-2">
+                <label htmlFor="checkout-state" className="editorial-label mb-1.5 block text-[#6B4036]">
                   State
                 </label>
                 <select
                   id="checkout-state"
-                  name="state"
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
-                  className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
                 >
                   {INDIAN_STATES.map((st) => (
                     <option key={st} value={st}>{st}</option>
@@ -348,12 +344,11 @@ export default function CheckoutPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="checkout-pincode" className="mb-1.5 block text-xs font-medium text-ink-2">
-                  PIN code
+                <label htmlFor="checkout-pincode" className="editorial-label mb-1.5 block text-[#6B4036]">
+                  PIN Code
                 </label>
                 <input
                   id="checkout-pincode"
-                  name="pincode"
                   type="text"
                   inputMode="numeric"
                   autoComplete="postal-code"
@@ -363,22 +358,23 @@ export default function CheckoutPage() {
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="400001"
-                  className="min-h-[44px] w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                  className="min-h-[44px] w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          <div className="space-y-3 rounded-[var(--radius-sheet)] border border-rule bg-paper-2 p-4 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              2. Shipping speed
+          {/* Shipping Method */}
+          <div className="space-y-3 rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-4 sm:p-8">
+            <h2 className="font-editorial text-2xl font-semibold text-[#3B221C]">
+              2. Shipping Speed
             </h2>
 
             <label
-              className={`flex cursor-pointer items-start justify-between gap-4 rounded-[var(--radius-card)] border p-4 transition-colors ${
+              className={`flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 transition ${
                 shippingMethod === "standard"
-                  ? "border-accent bg-blush/35"
-                  : "border-edge bg-paper"
+                  ? "border-[#9B243D] bg-[#F2C9D0]/30"
+                  : "border-[#6B4036]/15 bg-white"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -387,27 +383,27 @@ export default function CheckoutPage() {
                   name="shipping"
                   checked={shippingMethod === "standard"}
                   onChange={() => setShippingMethod("standard")}
-                  className="mt-1 accent-accent"
+                  className="mt-1 accent-[#9B243D]"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-ink">
-                    Standard made-to-order shipping (7 to 12 business days)
+                  <p className="text-sm font-semibold text-[#3B221C]">
+                    Standard Made-to-Order Shipping (7–12 business days)
                   </p>
-                  <p className="text-xs text-ink-2">
+                  <p className="text-xs text-[#6B4036]">
                     Free on orders above ₹{SUHI_BRAND.freeShippingThreshold.toLocaleString("en-IN")} across India.
                   </p>
                 </div>
               </div>
-              <span className="text-sm font-bold text-accent num">
-                {freeShippingRemaining === 0 ? "Free" : "₹99"}
+              <span className="text-sm font-bold text-[#9B243D]">
+                {freeShippingRemaining === 0 ? "FREE" : "₹99"}
               </span>
             </label>
 
             <label
-              className={`flex cursor-pointer items-start justify-between gap-4 rounded-[var(--radius-card)] border p-4 transition-colors ${
+              className={`flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-4 transition ${
                 shippingMethod === "express"
-                  ? "border-accent bg-blush/35"
-                  : "border-edge bg-paper"
+                  ? "border-[#9B243D] bg-[#F2C9D0]/30"
+                  : "border-[#6B4036]/15 bg-white"
               }`}
             >
               <div className="flex items-start gap-3">
@@ -416,24 +412,25 @@ export default function CheckoutPage() {
                   name="shipping"
                   checked={shippingMethod === "express"}
                   onChange={() => setShippingMethod("express")}
-                  className="mt-1 accent-accent"
+                  className="mt-1 accent-[#9B243D]"
                 />
                 <div>
-                  <p className="text-sm font-semibold text-ink">
-                    Express priority shipping (1 to 3 business days post-dispatch)
+                  <p className="text-sm font-semibold text-[#3B221C]">
+                    Express Priority Shipping (1–3 business days post-dispatch)
                   </p>
-                  <p className="text-xs text-ink-2">
-                    Dispatched within 24 to 48 hours for birthdays and upcoming trips.
+                  <p className="text-xs text-[#6B4036]">
+                    Dispatched within 24–48 hours — ideal for upcoming birthdays &amp; trips.
                   </p>
                 </div>
               </div>
-              <span className="text-sm font-bold text-ink num">₹199</span>
+              <span className="text-sm font-bold text-[#3B221C]">₹199</span>
             </label>
           </div>
 
-          <div className="space-y-4 rounded-[var(--radius-sheet)] border border-rule bg-paper-2 p-4 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold text-ink">
-              3. Payment &amp; tailoring note
+          {/* Payment Method & Custom Note */}
+          <div className="space-y-4 rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-4 sm:p-8">
+            <h2 className="font-editorial text-2xl font-semibold text-[#3B221C]">
+              3. Payment &amp; Tailoring Note
             </h2>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -449,13 +446,13 @@ export default function CheckoutPage() {
                     key={opt.id}
                     type="button"
                     onClick={() => setPaymentMethod(opt.id as "upi" | "card" | "cod")}
-                    className={`flex min-h-[56px] flex-col items-start gap-2 rounded-[var(--radius-card)] border p-4 text-left transition-colors ${
+                    className={`flex min-h-[56px] flex-col items-start gap-2 rounded-2xl border p-4 text-left transition ${
                       active
-                        ? "border-accent bg-blush/40 text-ink"
-                        : "border-edge bg-paper text-ink-2 hover:border-accent"
+                        ? "border-[#9B243D] bg-[#F2C9D0]/35 text-[#3B221C]"
+                        : "border-[#6B4036]/15 bg-white text-[#6B4036] hover:border-[#9B243D]"
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? "text-accent" : ""}`} aria-hidden="true" />
+                    <Icon className={`h-4 w-4 ${active ? "text-[#9B243D]" : ""}`} />
                     <span className="text-xs font-semibold">{opt.label}</span>
                   </button>
                 );
@@ -463,65 +460,68 @@ export default function CheckoutPage() {
             </div>
 
             {paymentMethod === "cod" && (
-              <p className="rounded-[var(--radius-card)] bg-butter/40 px-4 py-2.5 text-xs text-ink">
-                Note: Custom garment length adjustments are available on prepaid (UPI or Card) orders only.
+              <p className="rounded-xl bg-[#E9C96C]/35 px-4 py-2.5 text-xs text-[#3B221C]">
+                Note: Custom garment length adjustments are exclusively available on prepaid (UPI / Card) orders.
               </p>
             )}
 
             <div>
-              <label htmlFor="checkout-note" className="mb-1.5 block text-xs font-medium text-ink-2">
-                Custom length or gift note (optional)
+              <label htmlFor="checkout-note" className="editorial-label mb-1.5 block text-[#6B4036]">
+                Custom Length or Gift Note (Optional)
               </label>
               <textarea
                 id="checkout-note"
-                name="customNote"
                 rows={2}
                 value={customNote}
                 onChange={(e) => setCustomNote(e.target.value)}
-                placeholder="Example: Dress length 31 inches, or a gift message..."
-                className="w-full rounded-[var(--radius-card)] border border-edge bg-paper px-4 py-3 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+                placeholder="E.g. Dress length 31 inches, or gift message..."
+                className="w-full rounded-2xl border border-[#6B4036]/20 bg-white px-4 py-3 text-sm focus:border-[#9B243D] focus:outline-none"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-deep num"
+            className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full bg-[#9B243D] py-4 text-xs font-semibold uppercase tracking-[0.22em] text-[#F8F1E8] shadow-lg transition hover:bg-[#7B1A2F]"
           >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            <span>Place preview order ({formatINR(total)})</span>
+            <ShieldCheck className="h-4 w-4" />
+            Place Order · {formatINR(total)}
           </button>
         </form>
 
+        {/* Right Summary Column */}
         <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-[var(--radius-sheet)] border border-rule bg-paper-2 p-4 sm:p-8">
-            <h2 className="mb-4 font-display text-2xl font-semibold text-ink">
-              In your bag ({cart.length})
-            </h2>
+          <div className="sticky top-24 rounded-3xl border border-[#6B4036]/15 bg-[#FDF9F4] p-4 sm:p-8 suhi-card-shadow">
+            <div className="mb-4 flex items-center gap-2 text-[#9B243D]">
+              <StarBurst className="h-3.5 w-3.5" />
+              <h2 className="font-editorial text-2xl font-semibold text-[#3B221C]">
+                In Your Bag ({cart.length})
+              </h2>
+            </div>
 
             <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
               {cart.map((item) => (
                 <div
                   key={item.key}
-                  className="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-rule bg-paper p-2.5"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#6B4036]/10 bg-[#F8F1E8] p-2.5"
                 >
                   <div className="flex items-center gap-3">
                     <img
                       src={shopifyImg(item.image, 200)}
                       alt={item.title}
-                      className="h-16 w-12 rounded-[var(--radius-card)] object-cover object-top"
+                      className="h-16 w-12 rounded-xl object-cover object-top"
                     />
                     <div>
-                      <p className="font-display text-lg leading-tight font-semibold text-ink">
+                      <p className="font-editorial text-lg leading-tight font-medium text-[#3B221C]">
                         {item.title}
                       </p>
-                      <p className="text-xs text-ink-2 num">
+                      <p className="text-xs text-[#6B4036]">
                         Size {item.size}
-                        {item.secondaryOption ? `, ${item.secondaryOption}` : ""}, qty {item.quantity}
+                        {item.secondaryOption ? ` · ${item.secondaryOption}` : ""} · Qty {item.quantity}
                       </p>
                     </div>
                   </div>
-                  <span className="text-sm font-semibold text-ink num">
+                  <span className="text-sm font-semibold text-[#3B221C]">
                     {formatINR(item.price * item.quantity)}
                   </span>
                 </div>
@@ -534,46 +534,45 @@ export default function CheckoutPage() {
               </label>
               <input
                 id="checkout-promo"
-                name="promoCode"
                 type="text"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value)}
                 placeholder="Promo code (try SUHI10)"
-                className="min-h-[44px] min-w-0 flex-1 rounded-full border border-edge bg-paper px-4 py-2 text-xs text-ink placeholder-muted focus:border-accent focus:outline-none"
+                className="min-h-[44px] min-w-0 flex-1 rounded-full border border-[#6B4036]/20 bg-white px-4 py-2.5 text-xs focus:border-[#9B243D] focus:outline-none"
               />
               <button
                 type="submit"
-                className="min-h-[44px] shrink-0 rounded-full border border-edge bg-paper px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+                className="min-h-[44px] shrink-0 rounded-full border border-[#3B221C] px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#3B221C] hover:bg-[#3B221C] hover:text-[#F8F1E8]"
               >
                 Apply
               </button>
             </form>
             {promoApplied && (
-              <p className="mt-2 text-xs font-medium text-accent">
-                Showcase code SUHI10 applied (-10%).
+              <p className="mt-2 text-xs font-medium text-[#9B243D]">
+                ✓ Showcase code SUHI10 applied (−10%)
               </p>
             )}
 
-            <div className="mt-5 space-y-2 border-t border-rule pt-4 text-sm">
+            <div className="mt-5 space-y-2 border-t border-[#6B4036]/12 pt-4 text-sm">
               <div className="flex justify-between">
-                <span className="text-ink-2">Subtotal</span>
-                <span className="num">{formatINR(subtotal)}</span>
+                <span className="text-[#6B4036]">Subtotal</span>
+                <span>{formatINR(subtotal)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-accent">
-                  <span>Welcome discount</span>
-                  <span className="num">-{formatINR(discount)}</span>
+                <div className="flex justify-between text-[#9B243D]">
+                  <span>Welcome Discount</span>
+                  <span>−{formatINR(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-ink-2">Shipping</span>
-                <span className="font-semibold text-accent num">
-                  {shippingFee === 0 ? "Free" : formatINR(shippingFee)}
+                <span className="text-[#6B4036]">Shipping</span>
+                <span className="font-semibold text-[#9B243D]">
+                  {shippingFee === 0 ? "FREE" : formatINR(shippingFee)}
                 </span>
               </div>
-              <div className="flex justify-between border-t border-rule pt-3 text-lg font-bold text-ink">
+              <div className="flex justify-between border-t border-[#6B4036]/12 pt-3 text-lg font-bold text-[#3B221C]">
                 <span>Total</span>
-                <span className="num">{formatINR(total)}</span>
+                <span>{formatINR(total)}</span>
               </div>
             </div>
           </div>
